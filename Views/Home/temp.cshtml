@@ -1,0 +1,96 @@
+@using WebApp.Models
+@{
+    var products = ViewBag.Results as List<HangHoa>; // Chuyển đổi ViewBag.Results thành danh sách sản phẩm
+}
+<div class="col-lg-9 col-md-8">
+                <div class="row pb-3">
+                    @if (products == null || !products.Any())
+                    {
+                        <div class="col-12 text-center">
+                            <h4>Không tìm thấy sản phẩm nào phù hợp với từ khóa: "<b>@ViewBag.SearchKey</b>"</h4>
+                        </div>
+                    }
+                    else
+                    {
+                        foreach (var product in products)
+                        {
+                            <div class="col-lg-4 col-md-6 col-sm-6 pb-1">
+                                <div class="product-item bg-light mb-4">
+                                    <div class="product-img position-relative overflow-hidden">
+                                        <img class="img-fluid w-100" src="/data/images/@product.UrlhinhAnhChinh" alt="@product.TenHangHoa">
+                                        <div class="product-action">
+                                            <a class="btn btn-outline-dark btn-square" href="/AddToCart/@product.MaHangHoa"><i class="fa fa-shopping-cart"></i></a>
+                                            <a class="btn btn-outline-dark btn-square" href="#"><i class="far fa-heart"></i></a>
+                                            <a class="btn btn-outline-dark btn-square" href="#"><i class="fa fa-sync-alt"></i></a>
+                                            <a class="btn btn-outline-dark btn-square" href="/Details/@product.Id"><i class="fa fa-search"></i></a>
+                                        </div>
+                                    </div>
+                                    <div class="text-center py-4">
+                                        <a class="h6 text-decoration-none text-truncate" href="/Details/@product.MaHangHoa">@product.TenHangHoa</a>
+                                        <div class="d-flex align-items-center justify-content-center mt-2">
+                                            <h5>@product.GiaBan đ</h5>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+
+
+            </div>
+
+
+
+<div class="order-confirmation">
+    <div class="confirmation-header text-center">
+        <div class="success-icon mb-4">
+            <i class="bi bi-check-circle-fill"></i>
+        </div>
+        <h2>Thanh Toán Thành Công!</h2>
+        <p class="lead">Cảm ơn bạn đã đặt hàng. Đơn hàng của bạn đã được xác nhận.</p>
+        <div class="order-number">
+            Mã giao dịch: <strong>@Model.TransactionNo</strong>
+        </div>
+    </div>
+
+    <div class="order-details p-4 mb-4">
+        <h4>Thông Tin Đơn Hàng</h4>
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <h5>Thông Tin Thanh Toán</h5>
+                <p>Ngân hàng: @Model.BankCode</p>
+                <p>Loại thẻ: @Model.CardType</p>
+                <p>Mã giao dịch: @Model.TransactionNo</p>
+                <p>Thời gian: @Model.PayDate</p>
+            </div>
+            <div class="col-md-6">
+                <h5>Thông Tin Đơn Hàng</h5>
+                <p>Mã đơn hàng: @Model.TxnRef</p>
+                <p>Số tiền: @(Model.Amount/100) VNĐ</p>
+                <p>Nội dung: @Model.OrderInfo</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="next-steps p-4 text-center">
+        <h4>Bước Tiếp Theo</h4>
+        <p>Chúng tôi sẽ gửi email xác nhận đơn hàng cho bạn trong thời gian sớm nhất.</p>
+        <div class="tracking-info mb-4">
+            <i class="bi bi-truck me-2"></i>
+            Bạn có thể theo dõi đơn hàng trong tài khoản của mình
+        </div>
+        <div class="action-buttons">
+            <a href="/" class="btn btn-primary me-2">
+                <i class="bi bi-house-door me-2"></i>Về Trang Chủ
+            </a>
+            <a href="/Account/Orders" class="btn btn-outline-primary">
+                <i class="bi bi-box me-2"></i>Xem Đơn Hàng
+            </a>
+        </div>
+    </div>
+
+    <div class="help-contact text-center mt-4">
+        <p>Cần hỗ trợ? <a href="/contact">Liên hệ với chúng tôi</a></p>
+    </div>
+</div>

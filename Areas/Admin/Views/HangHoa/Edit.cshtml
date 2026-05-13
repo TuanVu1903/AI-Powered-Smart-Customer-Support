@@ -1,0 +1,57 @@
+@model WebApp.Models.HangHoa
+
+@{
+    ViewData["Title"] = "Sửa hàng hóa";
+    Layout = "~/Views/Shared/_LayoutQuanLy.cshtml";
+}
+
+<div class="card">
+    <div class="card-header">
+        <h5>Sửa hàng hóa</h5>
+    </div>
+    <div class="card-body">
+        <form asp-action="Edit" enctype="multipart/form-data" method="post">
+            <input type="hidden" name="Id" value="@Model.Id" />
+            <div class="mb-3">
+                <label for="MaHangHoa" class="form-label">Mã hàng hóa</label>
+                <input type="text" class="form-control" id="MaHangHoa" name="MaHangHoa" value="@Model.MaHangHoa" required />
+            </div>
+            <div class="mb-3">
+                <label for="TenHangHoa" class="form-label">Tên hàng hóa</label>
+                <input type="text" class="form-control" id="TenHangHoa" name="TenHangHoa" value="@Model.TenHangHoa" required />
+            </div>
+            <div class="mb-3">
+                <label for="IdNhomHang" class="form-label">Nhóm hàng</label>
+                <input type="number" class="form-control" id="IdNhomHang" name="IdNhomHang" value="@Model.IdNhomHang" required />
+            </div>
+            <div class="mb-3">
+                <label for="GiaBan" class="form-label">Giá bán</label>
+                <input type="number" class="form-control" id="GiaBan" name="GiaBan" value="@Model.GiaBan" required />
+            </div>
+            <div class="mb-3">
+                <label for="DonViTinh" class="form-label">Đơn vị tính</label>
+                <input type="text" class="form-control" id="DonViTinh" name="DonViTinh" value="@Model.DonViTinh" />
+            </div>
+            <div class="mb-3">
+                <label for="MoTa" class="form-label">Mô tả</label>
+                <textarea class="form-control" id="MoTa" name="MoTa">@Model.MoTa</textarea>
+            </div>
+            <div class="mb-3">
+                <label for="imageFile" class="form-label">Hình ảnh chính</label>
+                @if (!string.IsNullOrEmpty(Model.UrlhinhAnhChinh))
+                {
+                    <img src="/data/images/@Model.UrlhinhAnhChinh" alt="Hình ảnh" class="img-thumbnail mb-2" style="max-height: 100px;" />
+                }
+                <input type="file" class="form-control" id="imageFile" name="imageFile" />
+            </div>
+            <div class="mb-3">
+                <label for="Active" class="form-label">Hoạt động</label>
+                <select class="form-select" id="Active" name="Active">
+                    <option value="true" @(Model.Active ? "selected" : "")>Hoạt động</option>
+                    <option value="false" @(!Model.Active ? "selected" : "")>Ngừng</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,52 @@
+@model WebApp.Models.NhomHang
+@{
+    ViewData["Title"] = "Xóa nhóm hàng";
+    Layout = "~/Views/Shared/_LayoutQuanLy.cshtml";
+}
+
+<div class="card">
+    <div class="card-header">
+        <h5>@ViewData["Title"]</h5>
+    </div>
+    <div class="card-body">
+        <div class="alert alert-danger">
+            <h5>Bạn có chắc chắn muốn xóa nhóm hàng này?</h5>
+            <p>Lưu ý: Xóa nhóm hàng có thể ảnh hưởng đến các sản phẩm thuộc nhóm này.</p>
+        </div>
+        
+        <dl class="row">
+            <dt class="col-sm-3">ID:</dt>
+            <dd class="col-sm-9">@Model.Id</dd>
+            
+            <dt class="col-sm-3">Tên nhóm hàng:</dt>
+            <dd class="col-sm-9">@Model.TenNhomHang</dd>
+            
+            <dt class="col-sm-3">Mô tả:</dt>
+            <dd class="col-sm-9">@Model.MoTa</dd>
+            
+            <dt class="col-sm-3">Hình ảnh:</dt>
+            <dd class="col-sm-9">
+                @if (!string.IsNullOrEmpty(Model.HinhAnh))
+                {
+                    <img src="/data/images/@Model.HinhAnh" alt="@Model.TenNhomHang" style="max-width: 200px; max-height: 200px;" />
+                }
+                else
+                {
+                    <span>Không có hình ảnh</span>
+                }
+            </dd>
+        </dl>
+        
+        <form method="post">
+            <input type="hidden" name="id" value="@Model.Id" />
+            <div class="d-flex justify-content-between mt-3">
+                <a href="@Url.Action("Index", "NhomHang")" class="btn btn-secondary">
+                    <i class="ti ti-arrow-left"></i> Hủy bỏ
+                </a>
+                <button type="submit" class="btn btn-danger">
+                    <i class="ti ti-trash"></i> Xác nhận xóa
+                </button>
+            </div>
+        </form>
+    </div>
+</div> 

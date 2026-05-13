@@ -1,0 +1,127 @@
+﻿@using WebApp.Models
+@{
+    List<HangHoa> sp = ViewBag.sp;
+    List<WebApp.Models.GioHang> LDT = ViewBag.data as List<WebApp.Models.GioHang>;
+    var Ngay = DateTime.Now.ToString();
+    float? TongTien = 0;
+
+    // Khởi tạo danh sách tổng tiền trên từng sản phẩm
+    List<WebApp.Models.TienPerSP> ListHH = new List<TienPerSP>();
+
+    // Tạo số thứ tự
+    var STT = 1;
+
+    foreach (var item in LDT)
+    {
+        // Kiểm tra nếu sản phẩm đã tồn tại trong danh sách ListHH
+        TienPerSP check = ListHH.FirstOrDefault(x => x.Id == item.IdHangHoa);
+        if (check != null)
+        {
+            check.Tien += item.GiaThanhToan ?? 0; // Cộng giá trị thanh toán
+        }
+        else
+        {
+            // Nếu sản phẩm chưa tồn tại, thêm vào danh sách
+            ListHH.Add(new TienPerSP
+                    {
+                        Id = item.IdHangHoa,
+                        Tien = item.GiaThanhToan ?? 0
+                    });
+        }
+
+        // Tính tổng tiền
+        TongTien += item.GiaThanhToan ?? 0;
+    }
+}
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 20px;
+    }
+
+    .header {
+        text-align: center;
+        font-weight: bold;
+        font-size: 24px;
+        margin-bottom: 20px;
+    }
+
+    .sub-header {
+        text-align: center;
+        font-size: 18px;
+        margin-bottom: 10px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+    }
+
+        table th, table td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: center;
+        }
+
+        table th {
+            background-color: #f5f5f5;
+            font-weight: bold;
+        }
+
+    .footer {
+        margin-top: 30px;
+        text-align: right;
+        font-size: 18px;
+    }
+
+    .highlight-row {
+        background-color: #f9f9f9;
+    }
+</style>
+
+<div class="header">BÁO CÁO TỔNG HỢP DOANH THU</div>
+
+<div class="sub-header">
+    Ngày báo cáo: @Ngay
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>STT</th>
+            <th>Mã sản phẩm</th>
+            <th>Tên sản phẩm</th>
+            <th>Kích thước</th>
+            <th>Tổng tiền (đ)</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in LDT)
+        {
+            HangHoa sp1 = sp.FirstOrDefault(X => X.Id == item.IdHangHoa);
+
+            <tr class="highlight-row">
+                <td>@STT</td>
+                <td>@sp1?.MaHangHoa</td>
+                <td>@sp1?.TenHangHoa</td>
+                <td>@item.Size</td>
+                <td>@item.GiaThanhToan?.ToString("N0")</td>
+            </tr>
+            STT++;
+        }
+    </tbody>
+    <tfoot>
+        <tr>
+            <td colspan="4" class="text-end"><b>TỔNG TIỀN:</b></td>
+            <td>@TongTien?.ToString("N0") đ</td>
+        </tr>
+    </tfoot>
+</table>
+
+<div class="footer" style="text-align: center; margin-top: 40px; margin-left: 95px;">
+    <p>Ngày @DateTime.Now.Day tháng @DateTime.Now.Month năm @DateTime.Now.Year</p>
+    <p><b>Người lập báo cáo</b></p>
+    <p style="margin-top: 60px;">(Ký, họ tên)</p>
+</div>

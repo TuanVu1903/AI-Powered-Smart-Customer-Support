@@ -1,0 +1,969 @@
+@using WebApp.Models
+@{
+    var products = ViewBag.Products as List<HangHoa> ?? new List<HangHoa>();
+    var categories = ViewBag.Categories as List<NhomHang> ?? new List<NhomHang>();
+    var totalCount = ViewBag.TotalCount ?? 0;
+    var page = ViewBag.Page ?? 1;
+    var pageSize = ViewBag.PageSize ?? 12;
+    var totalPages = ViewBag.TotalPages ?? 1;
+    var category = ViewBag.Category as string;
+    var search = ViewBag.Search as string;
+    var sortBy = ViewBag.SortBy as string ?? "Featured";
+}
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>Sản phẩm - NTV Store</title>
+    <meta name="description" content="Danh sách sản phẩm thời trang tại NTV Store">
+    <meta name="keywords" content="thời trang, quần áo, phụ kiện, thời trang nam, thời trang nữ">
+    <!-- Favicons -->
+    <link href="/assets/img/favicon.png" rel="icon">
+    <link href="/assets/img/apple-touch-icon.png" rel="apple-touch-icon">
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com" rel="preconnect">
+    <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Nunito:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"
+        rel="stylesheet">
+    <!-- Vendor CSS Files -->
+    <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+    <link href="/assets/vendor/swiper/swiper-bundle.min.css" rel="stylesheet">
+    <link href="/assets/vendor/aos/aos.css" rel="stylesheet">
+    <link href="/assets/vendor/glightbox/css/glightbox.min.css" rel="stylesheet">
+    <link href="/assets/vendor/drift-zoom/drift-basic.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/bot.css" />
+    <!-- Main CSS File -->
+    <link href="/assets/css/main.css" rel="stylesheet">
+    <style>
+        /* Fix header overlap nếu header là fixed hoặc cao */
+        main.main {
+            padding-top: 12px;
+        }
+
+        /* Style cho các sản phẩm */
+        .product-item {
+            margin-bottom: 30px;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #fff;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.08);
+            position: relative;
+        }
+
+        .product-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .product-card {
+            padding-bottom: 15px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-image {
+            position: relative;
+            overflow: hidden;
+            padding-top: 100%;
+        }
+
+        .product-image img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: all 0.5s ease;
+        }
+
+        .product-overlay {
+            position: absolute;
+            bottom: -60px;
+            left: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: bottom 0.3s ease;
+        }
+
+        .product-item:hover .product-overlay {
+            bottom: 0;
+        }
+
+        .btn-cart {
+            background: #0d6efd;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .btn-cart:hover {
+            background: #0b5ed7;
+            color: white;
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .action-btn {
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f8f9fa;
+            border-radius: 50%;
+            color: #333;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn:hover {
+            background: #0d6efd;
+            color: white;
+        }
+
+        .product-info {
+            padding: 15px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-title {
+            font-size: 1rem;
+            margin-bottom: 10px;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .product-title a {
+            color: #333;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .product-title a:hover {
+            color: #0d6efd;
+        }
+
+        .product-price {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #0d6efd;
+        }
+
+        .product-rating {
+            display: flex;
+            align-items: center;
+            margin-top: auto;
+        }
+
+        .product-rating .bi-star-fill {
+            color: #ffc107;
+            font-size: 0.9rem;
+            margin-right: 2px;
+        }
+
+        .product-rating span {
+            color: #6c757d;
+            font-size: 0.8rem;
+            margin-left: 5px;
+            opacity: 0.8;
+        }
+
+        .add-to-cart-form {
+            display: inline-block;
+            margin: 0;
+            padding: 0;
+        }
+
+        .sidebar {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .widget-item {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .widget-item:last-child {
+            border-bottom: none;
+        }
+
+        .widget-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #212529;
+        }
+
+        .category-link {
+            color: #333;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .category-link:hover {
+            color: #0d6efd;
+        }
+
+        .filter-tag {
+            display: inline-block;
+            background: #e9ecef;
+            padding: 5px 10px;
+            border-radius: 4px;
+            margin-right: 5px;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        .filter-remove {
+            background: none;
+            border: none;
+            margin-left: 5px;
+            cursor: pointer;
+            color: #6c757d;
+        }
+
+        .filter-remove:hover {
+            color: #dc3545;
+        }
+
+        .clear-all-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .clear-all-btn:hover {
+            background: #c82333;
+        }
+    </style>
+</head>
+
+<body class="index-page">
+    <header id="header" class="header position-relative">
+        <!-- Main Header -->
+        <div class="main-header">
+            <div class="container-fluid container-xl">
+                <div class="d-flex py-3 align-items-center justify-content-between">
+                    <!-- Logo -->
+                    <a href="/" class="logo d-flex align-items-center">
+                        <h1 class="sitename">NTV Store</h1>
+                    </a>
+                    <!-- Search -->
+                    <form action="/Search" method="get" class="search-form desktop-search-form">
+                        <div class="input-group">
+                            <input type="text" name="key" class="form-control" placeholder="Tìm kiếm sản phẩm"
+                                value="@search">
+                            <div class="input-group-append d-flex">
+                                <button type="button" class="btn btn-outline-light" data-bs-toggle="modal"
+                                    data-bs-target="#imageSearchModal">
+                                    <i class="bi bi-camera"></i>
+                                </button>
+                                <button class="btn" type="submit">
+                                    <i class="bi bi-search"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                    <!-- Actions -->
+                    <div class="header-actions d-flex align-items-center justify-content-end">
+                        <!-- Account -->
+                        <div class="dropdown account-dropdown">
+                            <button class="header-action-btn" type="button" data-bs-toggle="dropdown"
+                                aria-expanded="false">
+                                @if (ViewBag.KH != null && !string.IsNullOrEmpty(ViewBag.Avatar))
+                                {
+                                    <img src="/img/Avatar/@ViewBag.Avatar" alt="Avatar" class="rounded-circle"
+                                        style="width:24px; height:24px; object-fit:cover; margin-right:4px;" />
+                                    <span class="ms-1">@ViewBag.KH.TenKhachHang</span>
+                                }
+                                else if (ViewBag.KH != null)
+                                {
+                                    <span>@ViewBag.KH.TenKhachHang</span>
+                                }
+                                else
+                                {
+                                    <i class="bi bi-person"></i>
+                                }
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                @if (ViewBag.KH != null)
+                                {
+                                    <li class="dropdown-header">
+                                        <strong>@ViewBag.KH.TenKhachHang</strong>
+                                    </li>
+                                    <li>
+                                        <hr class="dropdown-divider" />
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" href="/Auth/Logout">
+                                            <i class="bi bi-box-arrow-right me-2"></i>Đăng xuất
+                                        </a>
+                                    </li>
+                                }
+                                else
+                                {
+                                    <li>
+                                        <a class="dropdown-item" href="/Auth">
+                                            <i class="bi bi-box-arrow-in-right me-2"></i>Đăng nhập
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" href="/Auth/Register">
+                                            <i class="bi bi-pencil-square me-2"></i>Đăng ký
+                                        </a>
+                                    </li>
+                                }
+                            </ul>
+                        </div>
+                        <!-- Mobile Search Toggle -->
+                        <button class="header-action-btn mobile-search-toggle d-xl-none" type="button"
+                            data-bs-toggle="collapse" data-bs-target="#mobileSearch" aria-expanded="false"
+                            aria-controls="mobileSearch">
+                            <i class="bi bi-search"></i>
+                        </button>
+                        <!-- Wishlist -->
+                        <a href="/DanhSachYeuThich" class="header-action-btn d-none d-md-block" title="Danh sách yêu thích">
+                            <i class="bi bi-heart"></i>
+                            <span class="badge wishlist-count" data-wishlist-count>0</span>
+                        </a>
+                        <!-- Cart -->
+                        <a href="/Cart" class="header-action-btn" title="Giỏ hàng">
+                            <i class="bi bi-cart3"></i>
+                            <span class="badge" data-cart-count>0</span>
+                        </a>
+                        <!-- Mobile Navigation Toggle -->
+                        <i class="mobile-nav-toggle d-xl-none bi bi-list me-0"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Navigation -->
+        <div class="header-nav">
+            <div class="container-fluid container-xl">
+                <div class="position-relative">
+                    <nav id="navmenu" class="navmenu">
+                        <ul>
+                            <li><a href="/">Trang chủ</a></li>
+                            <li><a href="/About">Giới thiệu</a></li>
+                            <li><a href="/Product">Sản phẩm</a></li>
+                            <li><a href="/Cart">Giỏ hàng</a></li>
+                            <li><a href="/Cart/Checkout">Thanh toán</a></li>
+                            <li class="dropdown"><a href="#"><span>Danh mục</span> <i
+                                        class="bi bi-chevron-down toggle-dropdown"></i></a>
+                                <ul>
+                                    @foreach (var cat in categories.Take(5))
+                                    {
+                                        <li><a href="/Product?category=@cat.Id">@cat.TenNhomHang</a></li>
+                                    }
+                                </ul>
+                            </li>
+                            <li><a href="/About">Liên hệ</a></li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Search Form -->
+        <div class="collapse" id="mobileSearch">
+            <div class="container">
+                <form action="/Search" method="get" class="search-form">
+                    <div class="input-group">
+                        <input type="text" name="key" class="form-control" placeholder="Tìm kiếm sản phẩm"
+                            value="@search">
+                        <div class="input-group-append d-flex">
+                            <button class="btn" type="submit">
+                                <i class="bi bi-search"></i>
+                            </button>
+                            <button type="button" class="btn btn-outline-light" data-bs-toggle="modal"
+                                data-bs-target="#imageSearchModal">
+                                <i class="bi bi-camera"></i>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </header>
+    <main class="main">
+
+        <!-- Page Title -->
+        <div class="page-title light-background">
+            <div class="container d-lg-flex justify-content-between align-items-center">
+                <h1 class="mb-2 mb-lg-0">Sản phẩm</h1>
+                <nav class="breadcrumbs">
+                    <ol>
+                        <li><a href="/">Trang chủ</a></li>
+                        <li class="current">Sản phẩm</li>
+                    </ol>
+                </nav>
+            </div>
+        </div><!-- End Page Title -->
+
+        <div class="container">
+            <div class="row">
+
+                <div class="col-lg-4 sidebar">
+
+                    <div class="widgets-container">
+
+                        <!-- Product Categories Widget -->
+                        <div class="product-categories-widget widget-item">
+                            <h3 class="widget-title">Loại sản phẩm</h3>
+                            <ul class="category-tree list-unstyled mb-0">
+                                @foreach (var cat in categories)
+                                {
+                                    <li class="category-item">
+                                        <div class="d-flex justify-content-between align-items-center category-header">
+                                            <a href="/Product?category=@cat.Id" class="category-link @(category == cat.Id.ToString() ? "fw-bold text-primary" : "")">
+                                                @cat.TenNhomHang
+                                            </a>
+                                        </div>
+                                    </li>
+                                }
+                            </ul>
+                        </div><!--/Product Categories Widget -->
+
+                        <!-- Pricing Range Widget -->
+                        <div class="pricing-range-widget widget-item">
+                            <h3 class="widget-title">Khoảng giá</h3>
+                            <div class="price-range-container">
+                                <form method="get" action="/Product" id="priceFilterForm">
+                                    <input type="hidden" name="category" value="@category" />
+                                    <input type="hidden" name="search" value="@search" />
+                                    <input type="hidden" name="sortBy" value="@sortBy" />
+                                    <input type="hidden" name="pageSize" value="@pageSize" />
+                                    
+                                    <div class="current-range mb-3">
+                                        <span class="min-price">₫ @String.Format("{0:#,##0}", ViewBag.MinPrice ?? 0)</span>
+                                        <span class="max-price float-end">₫ @String.Format("{0:#,##0}", ViewBag.MaxPrice ?? 10000000)</span>
+                                    </div>
+
+                                    <div class="price-inputs mt-3">
+                                        <div class="row g-2">
+                                            <div class="col-6">
+                                                <div class="input-group input-group-sm">
+                                                    <span class="input-group-text">₫</span>
+                                                    <input type="number" class="form-control min-price-input"
+                                                        placeholder="Min" min="0" name="minPrice" id="minPrice" value="@(ViewBag.MinPrice ?? 0)">
+                                                </div>
+                                            </div>
+                                            <div class="col-6">
+                                                <div class="input-group input-group-sm">
+                                                    <span class="input-group-text">₫</span>
+                                                    <input type="number" class="form-control max-price-input"
+                                                        placeholder="Max" min="0" name="maxPrice" id="maxPrice" value="@(ViewBag.MaxPrice ?? 10000000)">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="filter-actions mt-3">
+                                        <button type="submit" class="btn btn-sm btn-primary w-100">Áp dụng bộ lọc</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div><!--/Pricing Range Widget -->
+
+                    </div>
+
+                </div>
+
+                <div class="col-lg-8">
+
+                    <!-- Category Header Section -->
+                    <section id="category-header" class="category-header section">
+                        <div class="container" data-aos="fade-up">
+                            <!-- Filter and Sort Options -->
+                            <div class="filter-container mb-4" data-aos="fade-up" data-aos-delay="100">
+                                <form method="get" action="/Product" id="filterForm">
+                                    <input type="hidden" name="category" value="@category" />
+                                    <input type="hidden" name="search" value="@search" />
+                                    <input type="hidden" name="minPrice" value="@ViewBag.MinPrice" />
+                                    <input type="hidden" name="maxPrice" value="@ViewBag.MaxPrice" />
+                                    
+                                    <div class="row g-3">
+                                        <div class="col-12 col-md-6 col-lg-3">
+                                            <div class="filter-item">
+                                                <label for="sortBy" class="form-label">Sắp xếp theo</label>
+                                                <select class="form-select" id="sortBy" name="sortBy" onchange="this.form.submit()">
+                                                    @if (sortBy == "Featured")
+                                                    {
+                                                        <option value="Featured" selected>Nổi bật</option>
+                                                    }
+                                                    else
+                                                    {
+                                                        <option value="Featured">Nổi bật</option>
+                                                    }
+                                                    @if (sortBy == "Price: Low to High")
+                                                    {
+                                                        <option value="Price: Low to High" selected>Giá: Thấp đến Cao</option>
+                                                    }
+                                                    else
+                                                    {
+                                                        <option value="Price: Low to High">Giá: Thấp đến Cao</option>
+                                                    }
+                                                    @if (sortBy == "Price: High to Low")
+                                                    {
+                                                        <option value="Price: High to Low" selected>Giá: Cao đến Thấp</option>
+                                                    }
+                                                    else
+                                                    {
+                                                        <option value="Price: High to Low">Giá: Cao đến Thấp</option>
+                                                    }
+                                                    @if (sortBy == "Newest Arrivals")
+                                                    {
+                                                        <option value="Newest Arrivals" selected>Mới nhất</option>
+                                                    }
+                                                    else
+                                                    {
+                                                        <option value="Newest Arrivals">Mới nhất</option>
+                                                    }
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12 col-md-6 col-lg-3">
+                                            <div class="filter-item">
+                                                <label for="pageSize" class="form-label">Số lượng mỗi trang</label>
+                                                <select class="form-select" id="pageSize" name="pageSize" onchange="this.form.submit()">
+
+                                                    @if (pageSize == 6)
+                                                    {
+                                                        <option value="6" selected>6 sản phẩm</option>
+                                                    }
+                                                    else
+                                                    {
+                                                        <option value="6">6 sản phẩm</option>
+                                                    }
+                                                    @if (pageSize == 12)
+                                                    {
+                                                        <option value="12" selected>12 sản phẩm</option>
+                                                    }
+                                                    else
+                                                    {
+                                                        <option value="12">12 sản phẩm</option>
+                                                    }
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    @if (!string.IsNullOrEmpty(category) || !string.IsNullOrEmpty(search))
+                                    {
+                                        <div class="row mt-3">
+                                            <div class="col-12" data-aos="fade-up" data-aos-delay="200">
+                                                <div class="active-filters">
+                                                    <span class="active-filter-label">Bộ lọc:</span>
+                                                    <div class="filter-tags">
+                                                        @if (!string.IsNullOrEmpty(category))
+                                                        {
+                                                            var selectedCategory = categories.FirstOrDefault(c => c.Id.ToString() == category);
+                                                            if (selectedCategory != null)
+                                                            {
+                                                                <span class="filter-tag">
+                                                                    @selectedCategory.TenNhomHang 
+                                                                    <a href="/Product?search=@search&sortBy=@sortBy&pageSize=@pageSize&minPrice=@ViewBag.MinPrice&maxPrice=@ViewBag.MaxPrice" class="filter-remove">
+                                                                        <i class="bi bi-x"></i>
+                                                                    </a>
+                                                                </span>
+                                                            }
+                                                        }
+                                                        @if (!string.IsNullOrEmpty(search))
+                                                        {
+                                                            <span class="filter-tag">
+                                                                "@search" 
+                                                                <a href="/Product?category=@category&sortBy=@sortBy&pageSize=@pageSize&minPrice=@ViewBag.MinPrice&maxPrice=@ViewBag.MaxPrice" class="filter-remove">
+                                                                    <i class="bi bi-x"></i>
+                                                                </a>
+                                                            </span>
+                                                        }
+                                                        @if (ViewBag.MinPrice != null && ViewBag.MaxPrice != null && (ViewBag.MinPrice > 0 || ViewBag.MaxPrice < 10000000))
+                                                        {
+                                                            <span class="filter-tag">
+                                                                ₫ @String.Format("{0:#,##0}", ViewBag.MinPrice) - ₫ @String.Format("{0:#,##0}", ViewBag.MaxPrice)
+                                                                <a href="/Product?category=@category&search=@search&sortBy=@sortBy&pageSize=@pageSize" class="filter-remove">
+                                                                    <i class="bi bi-x"></i>
+                                                                </a>
+                                                            </span>
+                                                        }
+                                                        @if (!string.IsNullOrEmpty(category) || !string.IsNullOrEmpty(search) || (ViewBag.MinPrice != null && ViewBag.MaxPrice != null && (ViewBag.MinPrice > 0 || ViewBag.MaxPrice < 10000000)))
+                                                        {
+                                                            <a href="/Product" class="clear-all-btn">Xóa tất cả bộ lọc</a>
+                                                        }
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                </form>
+                            </div>
+                        </div>
+                    </section><!-- /Category Header Section -->
+
+                    <!-- Category Product List Section -->
+                    <section id="category-product-list" class="category-product-list section">
+                        <div class="container" data-aos="fade-up" data-aos-delay="100">
+                            @if (products == null || !products.Any())
+                            {
+                                <div class="col-12 text-center">
+                                    <h4>Không tìm thấy sản phẩm nào</h4>
+                                    <p class="text-muted">Vui lòng thử lại với bộ lọc khác</p>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="row gy-4">
+                                    @foreach (var product in products)
+                                    {
+                                        <div class="col-lg-6 col-md-6">
+                                            <div class="product-item">
+                                                <div class="product-card">
+                                                    <div class="product-image">
+                                                        <img src="/data/images/@product.UrlhinhAnhChinh"
+                                                            alt="@(string.IsNullOrWhiteSpace(product.TenHangHoa_vi) ? product.TenHangHoa : product.TenHangHoa_vi)" 
+                                                            class="img-fluid" loading="lazy">
+                                                        <div class="product-overlay">
+                                                            <form method="POST" action="/Cart/Add" class="add-to-cart-form">
+                                                                <input type="hidden" name="idCart" value="@product.Id" />
+                                                                <input type="hidden" name="Size" value="M" />
+                                                                <input type="hidden" name="Color" value="Black" />
+                                                                <input type="hidden" name="SL" value="1" />
+                                                                <button type="submit" class="btn-cart">
+                                                                    <i class="bi bi-cart-plus"></i> Thêm vào giỏ
+                                                                </button>
+                                                            </form>
+                                                            <div class="product-actions">
+                                                                <a href="#" class="action-btn wishlist-toggle-btn" data-product-id="@product.Id" data-product-name="@(string.IsNullOrWhiteSpace(product.TenHangHoa_vi) ? product.TenHangHoa : product.TenHangHoa_vi)" title="Yêu thích">
+                                                                    <i class="bi bi-heart"></i>
+                                                                </a>
+                                                                <a href="/Details/@product.Id" class="action-btn" title="Xem chi tiết">
+                                                                    <i class="bi bi-eye"></i>
+                                                                </a>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="product-info">
+                                                        <h5 class="product-title">
+                                                            <a href="/Details/@product.Id">
+                                                                @(string.IsNullOrWhiteSpace(product.TenHangHoa_vi) ? product.TenHangHoa : product.TenHangHoa_vi)
+                                                            </a>
+                                                        </h5>
+                                                        <div class="product-price">
+                                                            @String.Format("{0:#,##0}", product.GiaBan) đ
+                                                        </div>
+                                                        <div class="product-rating">
+                                                            <i class="bi bi-star-fill"></i>
+                                                            <i class="bi bi-star-fill"></i>
+                                                            <i class="bi bi-star-fill"></i>
+                                                            <i class="bi bi-star-fill"></i>
+                                                            <i class="bi bi-star"></i>
+                                                            <span>(0)</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </section>
+
+                    <!-- Category Pagination Section -->
+                    @if (totalPages > 1)
+                    {
+                        <section id="category-pagination" class="category-pagination section">
+                            <div class="container">
+                                <nav class="d-flex justify-content-center" aria-label="Page navigation">
+                                    <ul>
+                                        @{
+                                            var paginationParams = $"category={category}&search={search}&sortBy={sortBy}&pageSize={pageSize}";
+                                            if (ViewBag.MinPrice != null) paginationParams += $"&minPrice={ViewBag.MinPrice}";
+                                            if (ViewBag.MaxPrice != null) paginationParams += $"&maxPrice={ViewBag.MaxPrice}";
+                                        }
+                                        @if (page > 1)
+                                        {
+                                            <li>
+                                                <a href="/Product?@paginationParams&page=@(page - 1)" aria-label="Previous page">
+                                                    <i class="bi bi-arrow-left"></i>
+                                                    <span class="d-none d-sm-inline">Previous</span>
+                                                </a>
+                                            </li>
+                                        }
+
+                                        @for (int i = 1; i <= totalPages; i++)
+                                        {
+                                            if (i == 1 || i == totalPages || (i >= page - 2 && i <= page + 2))
+                                            {
+                                                <li>
+                                                    <a href="/Product?@paginationParams&page=@i" 
+                                                       class="@(i == page ? "active" : "")">@i</a>
+                                                </li>
+                                            }
+                                            else if (i == page - 3 || i == page + 3)
+                                            {
+                                                <li class="ellipsis">...</li>
+                                            }
+                                        }
+
+                                        @if (page < totalPages)
+                                        {
+                                            <li>
+                                                <a href="/Product?@paginationParams&page=@(page + 1)" aria-label="Next page">
+                                                    <span class="d-none d-sm-inline">Next</span>
+                                                    <i class="bi bi-arrow-right"></i>
+                                                </a>
+                                            </li>
+                                        }
+                                    </ul>
+                                </nav>
+                            </div>
+                        </section><!-- /Category Pagination Section -->
+                    }
+
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+    <footer id="footer" class="footer">
+        <div class="footer-newsletter">
+            <div class="container">
+                <div class="row justify-content-center">
+                    <div class="col-lg-8 text-center">
+                        <h2>Đăng ký nhận tin</h2>
+                        <p>Nhận thông báo về các ưu đãi đặc biệt, sản phẩm mới và khuyến mãi hấp dẫn.</p>
+                        <form action="forms/newsletter.php" method="post" class="php-email-form">
+                            <div class="newsletter-form d-flex">
+                                <input type="email" name="email" placeholder="Nhập email của bạn" required="">
+                                <button type="submit">Đăng ký</button>
+                            </div>
+                            <div class="loading">Đang gửi...</div>
+                            <div class="error-message"></div>
+                            <div class="sent-message">Đăng ký nhận tin thành công!</div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="footer-main">
+            <div class="container">
+                <div class="row gy-4">
+                    <div class="col-lg-3 col-md-6 col-sm-12">
+                        <div class="footer-widget footer-about">
+                            <a href="/" class="logo">
+                                <span class="sitename">NTV Store</span>
+                            </a>
+                            <p>Chúng tôi cung cấp những sản phẩm thời trang chất lượng cao với giá cả phải chăng, mang
+                                đến phong cách riêng cho mỗi khách hàng.</p>
+                            <div class="footer-contact mt-4">
+                                <div class="contact-item">
+                                    <i class="bi bi-geo-alt"></i>
+                                    <span>123 Đường Thời Trang, Quận 1, TP. HCM</span>
+                                </div>
+                                <div class="contact-item">
+                                    <i class="bi bi-telephone"></i>
+                                    <span>0123.456.789</span>
+                                </div>
+                                <div class="contact-item">
+                                    <i class="bi bi-envelope"></i>
+                                    <span>contact@ntvstore.com</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-2 col-md-6 col-sm-6">
+                        <div class="footer-widget">
+                            <h4>Mua sắm</h4>
+                            <ul class="footer-links">
+                                <li><a href="/Product">Sản phẩm mới</a></li>
+                                <li><a href="/Product">Bán chạy nhất</a></li>
+                                <li><a href="/Product">Thời trang nữ</a></li>
+                                <li><a href="/Product">Thời trang nam</a></li>
+                                <li><a href="/Product">Phụ kiện</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-2 col-md-6 col-sm-6">
+                        <div class="footer-widget">
+                            <h4>Hỗ trợ</h4>
+                            <ul class="footer-links">
+                                <li><a href="/About">Trung tâm trợ giúp</a></li>
+                                <li><a href="/Cart">Theo dõi đơn hàng</a></li>
+                                <li><a href="/About">Thông tin vận chuyển</a></li>
+                                <li><a href="/About">Đổi trả & Hoàn tiền</a></li>
+                                <li><a href="/About">Liên hệ</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-2 col-md-6 col-sm-6">
+                        <div class="footer-widget">
+                            <h4>Công ty</h4>
+                            <ul class="footer-links">
+                                <li><a href="/About">Về chúng tôi</a></li>
+                                <li><a href="/About">Tuyển dụng</a></li>
+                                <li><a href="/About">Tin tức</a></li>
+                                <li><a href="/About">Liên kết</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-6 col-sm-6">
+                        <div class="footer-widget">
+                            <h4>Tải ứng dụng</h4>
+                            <p>Mua sắm tiện lợi hơn với ứng dụng di động</p>
+                            <div class="app-buttons">
+                                <a href="#" class="app-btn">
+                                    <i class="bi bi-apple"></i>
+                                    <span>App Store</span>
+                                </a>
+                                <a href="#" class="app-btn">
+                                    <i class="bi bi-google-play"></i>
+                                    <span>Google Play</span>
+                                </a>
+                            </div>
+                            <div class="social-links mt-4">
+                                <h5>Theo dõi chúng tôi</h5>
+                                <div class="social-icons">
+                                    <a href="#" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+                                    <a href="#" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+                                    <a href="#" aria-label="Twitter"><i class="bi bi-twitter-x"></i></a>
+                                    <a href="#" aria-label="TikTok"><i class="bi bi-tiktok"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="container">
+                <div class="payment-methods d-flex align-items-center justify-content-center">
+                    <span>Chấp nhận thanh toán:</span>
+                    <div class="payment-icons">
+                        <i class="bi bi-credit-card" aria-label="Thẻ tín dụng"></i>
+                        <i class="bi bi-paypal" aria-label="PayPal"></i>
+                        <i class="bi bi-bank" aria-label="Chuyển khoản"></i>
+                        <i class="bi bi-wallet2" aria-label="Ví điện tử"></i>
+                    </div>
+                </div>
+                <div class="legal-links">
+                    <a href="/About">Điều khoản dịch vụ</a>
+                    <a href="/About">Chính sách bảo mật</a>
+                </div>
+                <div class="copyright text-center">
+                    <p>© <span>Bản quyền</span> <strong class="sitename">NTV Store</strong>. Đã đăng ký Bản quyền.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Scroll Top -->
+    <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center">
+        <i class="bi bi-arrow-up-short"></i>
+    </a>
+    <!-- Chatbot Toggle Button -->
+    <button id="chatbot-toggler">
+        <span><i class="bi bi-chat-dots-fill"></i></span>
+        <span><i class="bi bi-x-lg"></i></span>
+    </button>
+    <!-- Chatbot Popup -->
+    <div class="chatbot-popup">
+        <!-- Chatbot Header -->
+        <div class="chat-header">
+            <div class="header-info">
+                <img class="chatbot-logo" src="img/robotic.png" alt="Chatbot Logo">
+                <h2 class="logo-text">Trợ lý NTV</h2>
+            </div>
+            <button id="close-chatbot"><i class="bi bi-chevron-down"></i></button>
+        </div>
+        <!-- Chatbot Body -->
+        <div class="chat-body">
+            <div class="message bot-message">
+                <img class="bot-avatar" src="img/robotic.png" alt="Chatbot Logo">
+                <div class="message-text">
+                    Xin chào quý khách! <br>
+                    Tôi là trợ lý ảo của NTV Store, tôi có thể giúp gì cho bạn hôm nay?
+                </div>
+            </div>
+        </div>
+        <!-- Chatbot Footer -->
+        <div class="chat-footer">
+            <form action="#" class="chat-form">
+                <textarea placeholder="Nhập tin nhắn của bạn..." class="message-input" required></textarea>
+                <div class="chat-controls">
+                    <button type="button" id="emoji-picker" title="Chọn biểu tượng cảm xúc">
+                        <i class="bi bi-emoji-smile"></i>
+                    </button>
+                    <div class="file-upload-wrapper">
+                        <input type="file" accept="image/*" id="file-input" hidden />
+                        <img src="#" alt="File đính kèm" />
+                        <button type="button" id="file-upload" title="Đính kèm hình ảnh">
+                            <i class="bi bi-paperclip"></i>
+                        </button>
+                        <button type="button" id="file-cancel" title="Hủy đính kèm">
+                            <i class="bi bi-x"></i>
+                        </button>
+                    </div>
+                    <button type="submit" id="send-message" title="Gửi tin nhắn">
+                        <i class="bi bi-send-fill"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <!-- Emoji Mart script -->
+    <script src="https://cdn.jsdelivr.net/npm/emoji-mart@latest/dist/browser.js"></script>
+    <!-- Chatbot script -->
+    <script src="js/bot.js"></script>
+    <!-- Cart Badge Scripts -->
+    <script src="~/js/cart-badge.js"></script>
+    <!-- Wishlist Scripts -->
+    <script src="~/js/wishlist.js"></script>
+    <!-- Preloader -->
+    <div id="preloader"></div>
+    <!-- Vendor JS Files -->
+    <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="/assets/vendor/php-email-form/validate.js"></script>
+    <script src="/assets/vendor/swiper/swiper-bundle.min.js"></script>
+    <script src="/assets/vendor/aos/aos.js"></script>
+    <script src="/assets/vendor/imagesloaded/imagesloaded.pkgd.min.js"></script>
+    <script src="/assets/vendor/isotope-layout/isotope.pkgd.min.js"></script>
+    <script src="/assets/vendor/glightbox/js/glightbox.min.js"></script>
+    <script src="/assets/vendor/drift-zoom/Drift.min.js"></script>
+    <script src="/assets/vendor/purecounter/purecounter_vanilla.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <!-- Main JS File -->
+    <script src="/assets/js/main.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,35 @@
+@model WebApp.Models.NhomHang
+@{
+    ViewData["Title"] = "Thêm mới nhóm hàng";
+    Layout = "~/Views/Shared/_LayoutQuanLy.cshtml";
+}
+
+<div class="card">
+    <div class="card-header">
+        <h5>@ViewData["Title"]</h5>
+    </div>
+    <div class="card-body">
+        <form method="post" enctype="multipart/form-data">
+            <div class="mb-3">
+                <label for="TenNhomHang" class="form-label">Tên nhóm hàng</label>
+                <input type="text" name="TenNhomHang" value="@Model?.TenNhomHang" class="form-control" required />
+            </div>
+            <div class="mb-3">
+                <label for="MoTa" class="form-label">Mô tả</label>
+                <textarea name="MoTa" class="form-control" rows="3">@Model?.MoTa</textarea>
+            </div>
+            <div class="mb-3">
+                <label for="hinhAnh" class="form-label">Hình ảnh</label>
+                <input type="file" name="hinhAnh" class="form-control" accept="image/*" />
+            </div>
+            <div class="d-flex justify-content-between">
+                <a href="@Url.Action("Index", "NhomHang")" class="btn btn-secondary">
+                    <i class="ti ti-arrow-left"></i> Quay lại
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="ti ti-device-floppy"></i> Lưu
+                </button>
+            </div>
+        </form>
+    </div>
+</div> 

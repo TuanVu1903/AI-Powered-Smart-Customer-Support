@@ -1,0 +1,297 @@
+@* Voice Agent UI Component *@
+@* Advanced voice control interface with real-time feedback *@
+
+<!-- Voice Control Widget -->
+<div id="voice-control-widget" class="voice-control-widget">
+    <!-- Main Voice Button -->
+    <button id="voice-control-button" class="voice-control-button" aria-label="Voice Control">
+        <svg class="voice-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 1C10.34 1 9 2.34 9 4V12C9 13.66 10.34 15 12 15C13.66 15 15 13.66 15 12V4C15 2.34 13.66 1 12 1Z" fill="currentColor"/>
+            <path d="M19 10V12C19 15.86 15.86 19 12 19C8.14 19 5 15.86 5 12V10H3V12C3 16.41 6.07 20.05 10.18 20.85V23H13.82V20.85C17.93 20.05 21 16.41 21 12V10H19Z" fill="currentColor"/>
+        </svg>
+        <span class="voice-wave"></span>
+    </button>
+
+    <!-- Voice Panel -->
+    <div id="voice-panel" class="voice-panel">
+        <!-- Panel Header -->
+        <div class="voice-panel-header">
+            <div class="voice-panel-title">
+                <span class="voice-status-indicator" id="voice-status-indicator"></span>
+                <span>Trợ lý giọng nói</span>
+            </div>
+            <button class="voice-panel-close" id="voice-panel-close">×</button>
+        </div>
+
+        <!-- Voice Visualizer -->
+        <div class="voice-visualizer" id="voice-visualizer">
+            <div class="voice-bars">
+                <div class="voice-bar"></div>
+                <div class="voice-bar"></div>
+                <div class="voice-bar"></div>
+                <div class="voice-bar"></div>
+                <div class="voice-bar"></div>
+                <div class="voice-bar"></div>
+                <div class="voice-bar"></div>
+            </div>
+        </div>
+
+        <!-- Voice Transcript -->
+        <div class="voice-transcript">
+            <div class="voice-transcript-label">Lệnh của bạn:</div>
+            <div class="voice-transcript-text" id="voice-transcript"></div>
+        </div>
+
+        <!-- Quick Commands -->
+        <div class="voice-commands">
+            <div class="voice-commands-title">Lệnh nhanh:</div>
+            <div class="voice-command-chips">
+                <button class="voice-command-chip" data-command="tìm kiếm áo sơ mi">Tìm áo sơ mi</button>
+                <button class="voice-command-chip" data-command="xem giỏ hàng">Giỏ hàng</button>
+                <button class="voice-command-chip" data-command="thanh toán">Thanh toán</button>
+                <button class="voice-command-chip" data-command="đăng nhập">Đăng nhập</button>
+                <button class="voice-command-chip" data-command="lọc giá dưới 500000">Lọc giá</button>
+            </div>
+        </div>
+
+        <!-- Voice History -->
+        <div class="voice-history" id="voice-history">
+            <!-- History items will be added dynamically -->
+        </div>
+
+        <!-- Voice Controls -->
+        <div class="voice-controls">
+            <button class="voice-control-btn voice-control-btn-primary" id="voice-start">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 2C10.34 2 9 3.34 9 5V11C9 12.66 10.34 14 12 14C13.66 14 15 12.66 15 11V5C15 3.34 13.66 2 12 2Z" fill="currentColor"/>
+                    <path d="M17 11C17 13.76 14.76 16 12 16C9.24 16 7 13.76 7 11H5C5 14.53 7.61 17.43 11 17.92V21H13V17.92C16.39 17.43 19 14.53 19 11H17Z" fill="currentColor"/>
+                </svg>
+                Bắt đầu
+            </button>
+            <button class="voice-control-btn voice-control-btn-secondary" id="voice-stop" disabled>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                    <rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/>
+                </svg>
+                Dừng
+            </button>
+            <button class="voice-control-btn voice-control-btn-secondary" id="voice-clear">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                    <path d="M19 6.41L17.59 5L12 10.59L6.41 5L5 6.41L10.59 12L5 17.59L6.41 19L12 13.41L17.59 19L19 17.59L13.41 12L19 6.41Z" fill="currentColor"/>
+                </svg>
+                Xóa
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Voice Agent assets are loaded in _Layout.cshtml -->
+
+<script>
+    // Initialize Voice Agent
+    document.addEventListener('DOMContentLoaded', function() {
+        // Create global voice agent instance
+        window.voiceAgent = new VoiceAgent({
+            language: 'vi-VN',
+            apiBaseUrl: '@Url.Content("~/")',
+            signalRUrl: '/voiceHub',
+            debug: true
+        });
+
+        // UI Event Handlers
+        const widget = document.getElementById('voice-control-widget');
+        const button = document.getElementById('voice-control-button');
+        const panel = document.getElementById('voice-panel');
+        const closeBtn = document.getElementById('voice-panel-close');
+        const startBtn = document.getElementById('voice-start');
+        const stopBtn = document.getElementById('voice-stop');
+        const clearBtn = document.getElementById('voice-clear');
+        const visualizer = document.getElementById('voice-visualizer');
+        const transcript = document.getElementById('voice-transcript');
+        const history = document.getElementById('voice-history');
+
+        // Toggle panel on button click
+        button.addEventListener('click', function() {
+            const isActive = panel.classList.contains('active');
+            
+            if (isActive) {
+                panel.classList.remove('active');
+                voiceAgent.stop();
+            } else {
+                panel.classList.add('active');
+                voiceAgent.start();
+            }
+        });
+
+        // Close panel
+        closeBtn.addEventListener('click', function() {
+            panel.classList.remove('active');
+            voiceAgent.stop();
+        });
+
+        // Start listening
+        startBtn.addEventListener('click', function() {
+            voiceAgent.start();
+        });
+
+        // Stop listening
+        stopBtn.addEventListener('click', function() {
+            voiceAgent.stop();
+        });
+
+        // Clear history
+        clearBtn.addEventListener('click', function() {
+            history.innerHTML = '';
+            transcript.textContent = '';
+            voiceAgent.clearHistory();
+        });
+
+        // Quick command chips
+        document.querySelectorAll('.voice-command-chip').forEach(chip => {
+            chip.addEventListener('click', function() {
+                const command = this.dataset.command;
+                transcript.textContent = command;
+                voiceAgent.processCommand(command);
+            });
+        });
+
+        // Voice agent event listeners
+        voiceAgent.on('start', function() {
+            button.classList.add('listening');
+            visualizer.classList.remove('inactive');
+            startBtn.disabled = true;
+            stopBtn.disabled = false;
+        });
+
+        voiceAgent.on('end', function() {
+            button.classList.remove('listening');
+            visualizer.classList.add('inactive');
+            startBtn.disabled = false;
+            stopBtn.disabled = true;
+        });
+
+        voiceAgent.on('result', function(data) {
+            // Add to history
+            addToHistory('user', data.transcript);
+        });
+
+        voiceAgent.on('error', function(error) {
+            console.error('Voice error:', error);
+            showNotification('Có lỗi xảy ra: ' + error, 'error');
+        });
+
+        voiceAgent.on('stateChange', function(data) {
+            updateUIState(data.state);
+        });
+
+        voiceAgent.on('actionExecute', function(action) {
+            console.log('Action executed:', action);
+        });
+
+        // Helper functions
+        function addToHistory(type, text) {
+            const item = document.createElement('div');
+            item.className = `voice-history-${type}`;
+            
+            const message = document.createElement('div');
+            message.className = 'voice-message';
+            message.textContent = text;
+            
+            const time = document.createElement('div');
+            time.className = 'voice-message-time';
+            time.textContent = new Date().toLocaleTimeString('vi-VN');
+            
+            message.appendChild(time);
+            item.appendChild(message);
+            history.appendChild(item);
+            
+            // Scroll to bottom
+            history.scrollTop = history.scrollHeight;
+        }
+
+        function updateUIState(state) {
+            const indicator = document.getElementById('voice-status-indicator');
+            
+            // Update button state
+            button.className = `voice-control-button ${state}`;
+            
+            // Update status indicator
+            switch(state) {
+                case 'listening':
+                    indicator.className = 'voice-status-indicator processing';
+                    break;
+                case 'processing':
+                    indicator.className = 'voice-status-indicator processing';
+                    button.classList.add('processing');
+                    break;
+                case 'speaking':
+                    button.classList.add('speaking');
+                    break;
+                case 'idle':
+                    indicator.className = 'voice-status-indicator';
+                    button.className = 'voice-control-button';
+                    break;
+                case 'error':
+                    indicator.className = 'voice-status-indicator offline';
+                    break;
+            }
+        }
+
+        function showNotification(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `voice-toast ${type}`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('show');
+            }, 10);
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Listen for voice agent responses
+        voiceAgent.connection?.on('CommandComplete', function(result) {
+            const response = JSON.parse(result);
+            if (response.message) {
+                addToHistory('assistant', response.message);
+            }
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            // Ctrl/Cmd + Shift + V to toggle voice
+            if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'V') {
+                e.preventDefault();
+                button.click();
+            }
+            
+            // Space to start/stop when panel is open
+            if (panel.classList.contains('active') && e.target === document.body) {
+                if (e.key === ' ') {
+                    e.preventDefault();
+                    if (voiceAgent.state.isListening) {
+                        stopBtn.click();
+                    } else {
+                        startBtn.click();
+                    }
+                }
+            }
+        });
+
+        // Initialize with welcome message
+        setTimeout(() => {
+            addToHistory('assistant', 'Xin chào! Tôi là trợ lý giọng nói. Hãy nói lệnh của bạn hoặc chọn một lệnh nhanh.');
+        }, 1000);
+
+        // Show voice widget after a moment
+        setTimeout(() => {
+            if (widget) {
+                widget.style.opacity = '1';
+                widget.style.transform = 'translateY(0)';
+            }
+        }, 2000);
+    });
+</script>

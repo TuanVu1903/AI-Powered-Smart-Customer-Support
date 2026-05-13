@@ -1,0 +1,48 @@
+@model WebApp.Models.HangHoa
+@{
+    ViewData["Title"] = "Chi tiết hàng hóa";
+    Layout = "~/Views/Shared/_LayoutQuanLy.cshtml";
+}
+
+<div class="card">
+    <div class="card-header">
+        <h5>Chi tiết hàng hóa</h5>
+    </div>
+    <div class="card-body">
+        <div class="mb-3">
+            <label class="form-label fw-bold">Mã hàng hóa:</label>
+            <p class="form-control">@Model.MaHangHoa</p>
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-bold">Tên hàng hóa:</label>
+            <p class="form-control">@Model.TenHangHoa</p>
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-bold">Nhóm hàng:</label>
+            <p class="form-control">@Model.IdNhomHang</p>
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-bold">Đơn vị tính:</label>
+            <p class="form-control">@Model.DonViTinh</p>
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-bold">Giá bán:</label>
+            <p class="form-control">@string.Format("{0:C}", Model.GiaBan)</p>
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-bold">Hình ảnh:</label>
+            @if (!string.IsNullOrEmpty(Model.UrlhinhAnhChinh))
+            {
+                <img src="/data/images/@Model.UrlhinhAnhChinh" alt="Hình ảnh hàng hóa" style="width: 100px; height: 100px; object-fit: cover;">
+            }
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-bold">Mô tả:</label>
+            <p class="form-control">@Model.MoTa</p>
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-bold">Trạng thái:</label>
+            <p class="form-control">@Model.Active ? "Hoạt động" : "Ngừng hoạt động"</p>
+        </div>
+    </div>
+</div>

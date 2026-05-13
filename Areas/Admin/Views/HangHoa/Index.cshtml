@@ -1,0 +1,159 @@
+@model IEnumerable<WebApp.Models.HangHoa>
+@{
+    ViewData["Title"] = "Danh sách hàng hóa";
+    Layout = "~/Views/Shared/_LayoutQuanLy.cshtml";
+    <style>
+        .pagination .page-link {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.pagination .page-item.active .page-link {
+    background-color: #007bff;
+    color: #fff;
+    border-color: #007bff;
+}
+    
+    </style>
+}
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Danh sách hàng hóa</h5>
+        <form method="get" class="d-flex gap-2">
+            <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Tìm kiếm hàng hóa...">
+            <button class="btn btn-primary">Tìm</button>
+        </form>
+    </div>
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <a href="/Admin/HangHoa/Create" class="btn btn-success">Thêm mới</a>
+            <p class="mb-0">Hiển thị @ViewBag.PageSize kết quả / Tổng số: @ViewBag.TotalItems</p>
+        </div>
+        <table class="table table-bordered table-hover table-striped">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Mã hàng hóa</th>
+                    <th>Tên hàng hóa</th>
+                    <th>Nhóm hàng</th>
+                    <th>Đơn vị tính</th>
+                    <th>Giá bán</th>
+                    <th>Hình ảnh</th>
+                    <th>Hoạt động</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Id</td>
+                        <td>@item.MaHangHoa</td>
+                        <td>@item.TenHangHoa</td>
+                        <td>@item.IdNhomHang</td>
+                        <td>@item.DonViTinh</td>
+                        <td>@(item.GiaBan?.ToString("#,##0").Replace(",", ".") + " đ")</td>
+                        <td>
+                            @if (!string.IsNullOrEmpty(item.UrlhinhAnhChinh))
+                            {
+                                <img src="/data/images/@item.UrlhinhAnhChinh" alt="Hình ảnh hàng hóa" style="width: 50px; height: 50px; object-fit: cover;">
+                            }
+                        </td>
+                        <td>
+                            <span class="badge @(item.Active ? "bg-success" : "bg-danger")">
+                                @(item.Active ? "Hoạt động" : "Ngừng")
+                            </span>
+                        </td>
+                        <td class="d-flex gap-2">
+                            <a href="/Admin/HangHoa/Edit/@item.Id" class="btn btn-warning btn-sm" title="Sửa">
+                                <i class="ti ti-edit"></i>
+                            </a>
+                            <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteModal" data-id="@item.Id" title="Xóa">
+                                <i class="ti ti-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="d-flex justify-content-between align-items-center p-3 bg-light rounded shadow-sm">
+    <div class="d-flex align-items-center">
+        <span class="me-2">Hiển thị</span>
+        <select class="form-select form-select-sm me-2" id="pageSize" onchange="changePageSize(this.value)" style="width: auto;">
+            <option value="10" @(ViewBag.PageSize == 10 ? "selected" : "")>10</option>
+            <option value="25" @(ViewBag.PageSize == 25 ? "selected" : "")>25</option>
+            <option value="50" @(ViewBag.PageSize == 50 ? "selected" : "")>50</option>
+            <option value="100" @(ViewBag.PageSize == 100 ? "selected" : "")>100</option>
+        </select>
+        <span class="ms-2">kết quả</span>
+        
+    </div>
+    <nav>
+        <ul class="pagination pagination-sm mb-0">
+            <li class="page-item @(ViewBag.Page <= 1 ? "disabled" : "")">
+                <button class="page-link" onclick="navigateToPage(@(ViewBag.Page - 1))">&lt;</button>
+            </li>
+            @for (int i = 1; i <= ViewBag.TotalPages; i++)
+            {
+                <li class="page-item @(ViewBag.Page == i ? "active" : "")">
+                    <button class="page-link" onclick="navigateToPage(@i)">@i</button>
+                </li>
+            }
+            <li class="page-item @(ViewBag.Page >= ViewBag.TotalPages ? "disabled" : "")">
+                <button class="page-link" onclick="navigateToPage(@(ViewBag.Page + 1))">&gt;</button>
+            </li>
+        </ul>
+    </nav>
+</div>
+
+</div>
+
+<!-- Modal Danger -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="deleteModalLabel">Xác nhận xóa</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                Bạn có chắc chắn muốn xóa hàng hóa này? Hành động này không thể hoàn tác!
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <form id="deleteForm" method="post" action="/Admin/HangHoa/Delete">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" id="deleteId">
+                    <button type="submit" class="btn btn-danger">Xác nhận</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const deleteModal = document.getElementById('deleteModal');
+    deleteModal.addEventListener('show.bs.modal', function (event) {
+        const button = event.relatedTarget;
+        const id = button.getAttribute('data-id');
+        document.getElementById('deleteId').value = id;
+    });
+
+    function changePageSize(value) {
+    const url = new URL(window.location.href);
+    url.searchParams.set("pageSize", value);
+    url.searchParams.set("page", 1); // Reset về trang đầu
+    window.location.href = url.toString();
+}
+
+function navigateToPage(page) {
+    const url = new URL(window.location.href);
+    url.searchParams.set("page", page);
+    window.location.href = url.toString();
+}
+
+</script>

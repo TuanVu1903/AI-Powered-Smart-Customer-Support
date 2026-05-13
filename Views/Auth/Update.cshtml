@@ -1,0 +1,19 @@
+@model WebApp.Models.TaiKhoanKhachHang
+
+<form method="post" enctype="multipart/form-data">
+    <div class="form-group">
+        <label for="TaiKhoan">Tài Khoản:</label>
+        <input type="text" class="form-control" id="TaiKhoan" name="TaiKhoan" value="@Model.TaiKhoan" required />
+    </div>
+    
+    <div class="form-group">
+        <label for="Avatar">Avatar:</label>
+        <input type="file" class="form-control" id="Avatar" name="avatar" />
+        @if (!string.IsNullOrEmpty(Model.Avatar))
+        {
+            <img src="@Model.Avatar" alt="Avatar" style="width: 100px;" />
+        }
+    </div>
+
+    <button type="submit" class="btn btn-primary">Cập nhật</button>
+</form>

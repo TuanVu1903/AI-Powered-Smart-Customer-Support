@@ -1,0 +1,74 @@
+@model IEnumerable<WebApp.Models.NhomHang>
+@{
+    ViewData["Title"] = "Danh sách nhóm hàng";
+    Layout = "~/Views/Shared/_LayoutQuanLy.cshtml";
+}
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5>@ViewData["Title"]</h5>
+        <a href="@Url.Action("Create", "NhomHang")" class="btn btn-primary">
+            <i class="ti ti-plus"></i> Thêm mới
+        </a>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table text-nowrap mb-0 align-middle">
+                <thead class="text-dark fs-4">
+                    <tr>
+                        <th class="border-bottom-0">
+                            <h6 class="fw-semibold mb-0">ID</h6>
+                        </th>
+                        <th class="border-bottom-0">
+                            <h6 class="fw-semibold mb-0">Hình ảnh</h6>
+                        </th>
+                        <th class="border-bottom-0">
+                            <h6 class="fw-semibold mb-0">Tên nhóm hàng</h6>
+                        </th>
+                        <th class="border-bottom-0">
+                            <h6 class="fw-semibold mb-0">Mô tả</h6>
+                        </th>
+                        <th class="border-bottom-0">
+                            <h6 class="fw-semibold mb-0">Thao tác</h6>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="border-bottom-0"><h6 class="fw-semibold mb-0">@item.Id</h6></td>
+                            <td class="border-bottom-0">
+                                @if (!string.IsNullOrEmpty(item.HinhAnh))
+                                {
+                                    <img src="/data/images/@item.HinhAnh" alt="@item.TenNhomHang" style="width: 50px; height: 50px; object-fit: cover;">
+                                }
+                                else
+                                {
+                                    <span>Không có hình</span>
+                                }
+                            </td>
+                            <td class="border-bottom-0">
+                                <h6 class="fw-semibold mb-1">@item.TenNhomHang</h6>
+                            </td>
+                            <td class="border-bottom-0">
+                                <p class="mb-0 fw-normal">@(item.MoTa?.Length > 50 ? item.MoTa.Substring(0, 47) + "..." : item.MoTa)</p>
+                            </td>
+                            <td class="border-bottom-0">
+                                <a href="@Url.Action("Details", "NhomHang", new { id = item.Id })" class="btn btn-sm btn-info me-1">
+                                    <i class="ti ti-eye"></i>
+                                </a>
+                                <a href="@Url.Action("Edit", "NhomHang", new { id = item.Id })" class="btn btn-sm btn-warning me-1">
+                                    <i class="ti ti-edit"></i>
+                                </a>
+                                <a href="@Url.Action("Delete", "NhomHang", new { id = item.Id })" class="btn btn-sm btn-danger">
+                                    <i class="ti ti-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div> 

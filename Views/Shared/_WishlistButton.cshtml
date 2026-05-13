@@ -1,0 +1,93 @@
+@model long
+@{
+    var productId = Model;
+    var buttonClass = ViewBag.ButtonClass ?? "btn btn-outline-danger";
+    var buttonSize = ViewBag.ButtonSize ?? "btn-sm";
+    var showText = ViewBag.ShowText ?? true;
+    var iconOnly = ViewBag.IconOnly ?? false;
+    var productName = ViewBag.ProductName ?? "";
+}
+
+@if (iconOnly)
+{
+    <!-- Icon-only button (for product cards) -->
+    <button type="button" 
+            class="btn-wishlist @buttonSize" 
+            data-wishlist-btn 
+            data-product-id="@productId"
+            data-product-name="@productName"
+            title="Thêm vào danh sách yêu thích">
+        <i class="far fa-heart"></i>
+    </button>
+}
+else
+{
+    <!-- Full button with text -->
+    <button type="button" 
+            class="@buttonClass @buttonSize" 
+            data-wishlist-btn 
+            data-product-id="@productId"
+            data-product-name="@productName"
+            title="Thêm vào danh sách yêu thích">
+        <i class="far fa-heart me-1"></i>
+        @if (showText)
+        {
+            <span class="btn-text">Yêu thích</span>
+        }
+    </button>
+}
+
+<style>
+    .btn-wishlist {
+        background: rgba(255, 255, 255, 0.9);
+        border: 1px solid #dee2e6;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+        color: #6c757d;
+    }
+
+    .btn-wishlist:hover {
+        background: rgba(255, 255, 255, 1);
+        color: #e74c3c;
+        transform: scale(1.1);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+
+    .btn-wishlist.active {
+        background: #e74c3c;
+        color: white;
+        border-color: #e74c3c;
+    }
+
+    .btn-wishlist.active:hover {
+        background: #c0392b;
+        border-color: #c0392b;
+    }
+
+    .btn-wishlist:disabled {
+        opacity: 0.6;
+        transform: none;
+    }
+
+    /* Full button styles */
+    .btn-outline-danger[data-wishlist-btn] {
+        transition: all 0.2s ease;
+    }
+
+    .btn-outline-danger[data-wishlist-btn].active {
+        background-color: #e74c3c;
+        border-color: #e74c3c;
+        color: white;
+    }
+
+    .btn-outline-danger[data-wishlist-btn]:hover {
+        background-color: #e74c3c;
+        border-color: #e74c3c;
+        color: white;
+    }
+</style>

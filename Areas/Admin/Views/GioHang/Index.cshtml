@@ -1,0 +1,297 @@
+@model IEnumerable<dynamic>
+@{
+    ViewData["Title"] = "Quản lý Đơn hàng";
+    Layout = "~/Views/Shared/_LayoutQuanLy.cshtml";
+}
+
+<style>
+    .order-badge {
+        font-size: 0.85rem;
+        padding: 0.35rem 0.65rem;
+    }
+    .stats-card {
+        border-left: 4px solid;
+        transition: transform 0.2s;
+    }
+    .stats-card:hover {
+        transform: translateY(-2px);
+    }
+</style>
+
+<div class="container-fluid">
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card stats-card border-primary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Tổng đơn hàng</h6>
+                            <h3 class="mb-0">@ViewBag.TotalOrders</h3>
+                        </div>
+                        <div class="text-primary">
+                            <i class="ti ti-shopping-cart fs-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card stats-card border-success">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Đã thanh toán</h6>
+                            <h3 class="mb-0 text-success">@ViewBag.PaidOrders</h3>
+                        </div>
+                        <div class="text-success">
+                            <i class="ti ti-check fs-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card stats-card border-warning">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Chưa thanh toán</h6>
+                            <h3 class="mb-0 text-warning">@ViewBag.UnpaidOrders</h3>
+                        </div>
+                        <div class="text-warning">
+                            <i class="ti ti-clock fs-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card stats-card border-info">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Doanh thu</h6>
+                            <h3 class="mb-0 text-info">@(((float)ViewBag.TotalRevenue).ToString("N0"))đ</h3>
+                        </div>
+                        <div class="text-info">
+                            <i class="ti ti-coin fs-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Orders Table -->
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="ti ti-shopping-cart"></i> Danh sách Đơn hàng</h5>
+            <div class="d-flex gap-2">
+                <form method="get" class="d-flex gap-2">
+                    <select name="status" class="form-select" onchange="this.form.submit()" style="width: 180px;">
+                        <option value="all" selected="@(ViewBag.Status == "all")">Tất cả đơn hàng</option>
+                        <option value="paid" selected="@(ViewBag.Status == "paid")">Đã thanh toán</option>
+                        <option value="unpaid" selected="@(ViewBag.Status == "unpaid")">Chưa thanh toán</option>
+                    </select>
+                    <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Tìm mã đơn hàng..." style="width: 250px;">
+                    <button class="btn btn-primary" type="submit">
+                        <i class="ti ti-search"></i> Tìm
+                    </button>
+                </form>
+            </div>
+        </div>
+        <div class="card-body">
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="ti ti-check"></i> @TempData["Success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="ti ti-alert-circle"></i> @TempData["Error"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            <div class="table-responsive">
+                <table class="table table-hover table-bordered">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 50px;">#</th>
+                            <th>Mã đơn hàng</th>
+                            <th>Khách hàng</th>
+                            <th style="width: 100px;">Số lượng</th>
+                            <th style="width: 150px;">Tổng tiền</th>
+                            <th style="width: 150px;">Ngày đặt</th>
+                            <th style="width: 120px;">Trạng thái</th>
+                            <th style="width: 150px;">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            int index = (ViewBag.Page - 1) * ViewBag.PageSize + 1;
+                            foreach (var order in Model)
+                            {
+                                <tr>
+                                    <td>@index</td>
+                                    <td>
+                                        <a href="/Admin/GioHang/Details/@order.MaGioHang" class="text-primary fw-bold">
+                                            @(order.MaGioHang?.ToString().Length > 30 ? order.MaGioHang.ToString().Substring(0, 30) + "..." : order.MaGioHang)
+                                        </a>
+                                    </td>
+                                    <td>
+                                        @if (order.IdKhachHang > 0 && order.IdKhachHang != 1)
+                                        {
+                                            <span class="badge bg-info">ID: @order.IdKhachHang</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">Khách vãng lai</span>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge bg-primary">@order.TotalQuantity items</span>
+                                    </td>
+                                    <td class="fw-bold text-success">@(((float)order.TotalAmount).ToString("N0"))đ</td>
+                                    <td>
+                                        @if (order.NgayThanhToan != null)
+                                        {
+                                            <small>@(((DateTime)order.NgayThanhToan).ToString("dd/MM/yyyy HH:mm"))</small>
+                                        }
+                                        else
+                                        {
+                                            <small class="text-muted">Chưa có</small>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (order.DaThanhToan)
+                                        {
+                                            <span class="badge bg-success order-badge">
+                                                <i class="ti ti-check"></i> Đã thanh toán
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning order-badge">
+                                                <i class="ti ti-clock"></i> Chưa thanh toán
+                                            </span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <a href="/Admin/GioHang/Details/@order.MaGioHang" class="btn btn-sm btn-info" title="Xem chi tiết">
+                                                <i class="ti ti-eye"></i>
+                                            </a>
+                                            @if (!order.DaThanhToan)
+                                            {
+                                                <button type="button" class="btn btn-sm btn-success" onclick="updateStatus('@order.MaGioHang', true)" title="Đánh dấu đã thanh toán">
+                                                    <i class="ti ti-check"></i>
+                                                </button>
+                                            }
+                                            <button type="button" class="btn btn-sm btn-danger" onclick="deleteOrder('@order.MaGioHang')" title="Xóa">
+                                                <i class="ti ti-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                index++;
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="8" class="text-center text-muted py-4">
+                                    <i class="ti ti-inbox" style="font-size: 48px;"></i>
+                                    <p>Không có đơn hàng nào</p>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            @if (ViewBag.TotalPages > 1)
+            {
+                <nav aria-label="Page navigation" class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        <li class="page-item @(ViewBag.Page == 1 ? "disabled" : "")">
+                            <a class="page-link" href="?page=@(ViewBag.Page - 1)&status=@ViewBag.Status&search=@ViewBag.Search">Trước</a>
+                        </li>
+                        @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                        {
+                            <li class="page-item @(i == ViewBag.Page ? "active" : "")">
+                                <a class="page-link" href="?page=@i&status=@ViewBag.Status&search=@ViewBag.Search">@i</a>
+                            </li>
+                        }
+                        <li class="page-item @(ViewBag.Page == ViewBag.TotalPages ? "disabled" : "")">
+                            <a class="page-link" href="?page=@(ViewBag.Page + 1)&status=@ViewBag.Status&search=@ViewBag.Search">Sau</a>
+                        </li>
+                    </ul>
+                </nav>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function updateStatus(maGioHang, daThanhToan) {
+            if (!confirm('Bạn có chắc muốn cập nhật trạng thái đơn hàng này?')) {
+                return;
+            }
+            
+            fetch('/Admin/GioHang/UpdateStatus', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `maGioHang=${encodeURIComponent(maGioHang)}&daThanhToan=${daThanhToan}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(data.message);
+                    location.reload();
+                } else {
+                    alert('Lỗi: ' + data.message);
+                }
+            })
+            .catch(error => {
+                alert('Lỗi khi cập nhật: ' + error);
+            });
+        }
+        
+        function deleteOrder(maGioHang) {
+            if (!confirm('Bạn có chắc muốn xóa đơn hàng này? Hành động này không thể hoàn tác!')) {
+                return;
+            }
+            
+            fetch('/Admin/GioHang/Delete', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `maGioHang=${encodeURIComponent(maGioHang)}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(data.message);
+                    location.reload();
+                } else {
+                    alert('Lỗi: ' + data.message);
+                }
+            })
+            .catch(error => {
+                alert('Lỗi khi xóa: ' + error);
+            });
+        }
+    </script>
+}
+

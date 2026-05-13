@@ -1,0 +1,236 @@
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<!--  Row 1 -->
+<div class="row">
+  <div class="col-lg-8 d-flex align-items-strech">
+    <div class="card w-100">
+      <div class="card-body">
+        <div class="d-sm-flex d-block align-items-center justify-content-between mb-9">
+          <div class="mb-3 mb-sm-0">
+            <h5 class="card-title fw-semibold">Tổng quan doanh thu</h5>
+          </div>
+          <div>
+            <select class="form-select">
+              <option value="1">Tháng @DateTime.Now.Month/@DateTime.Now.Year</option>
+              <option value="2">@(DateTime.Now.Month-1)/@DateTime.Now.Year</option>
+              <option value="3">@(DateTime.Now.Month-2)/@DateTime.Now.Year</option>
+              <option value="4">@(DateTime.Now.Month-3)/@DateTime.Now.Year</option>
+            </select>
+          </div>
+        </div>
+        <div id="chart"></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="row">
+      <div class="col-lg-12">
+        <!-- Thống kê sản phẩm -->
+        <div class="card overflow-hidden">
+          <div class="card-body p-4">
+            <h5 class="card-title mb-9 fw-semibold">Tổng số sản phẩm</h5>
+            <div class="row align-items-center">
+              <div class="col-8">
+                <h4 class="fw-semibold mb-3">@ViewBag.TotalProducts</h4>
+                <div class="d-flex align-items-center mb-3">
+                  <span
+                    class="me-1 rounded-circle bg-light-success round-20 d-flex align-items-center justify-content-center">
+                    <i class="ti ti-arrow-up-left text-success"></i>
+                  </span>
+                  <p class="fs-3 mb-0">Sản phẩm</p>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="d-flex justify-content-center">
+                  <div id="breakup"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-12">
+        <!-- Tổng doanh thu -->
+        <div class="card">
+          <div class="card-body">
+            <div class="row align-items-start">
+              <div class="col-8">
+                <h5 class="card-title mb-9 fw-semibold"> Tổng doanh thu </h5>
+                <h4 class="fw-semibold mb-3">@String.Format("{0:N0}", ViewBag.TotalRevenue) VNĐ</h4>
+                <div class="d-flex align-items-center pb-1">
+                  <span
+                    class="me-2 rounded-circle bg-light-success round-20 d-flex align-items-center justify-content-center">
+                    <i class="ti ti-arrow-up-right text-success"></i>
+                  </span>
+                  <p class="fs-3 mb-0">@ViewBag.RecentOrders đơn hàng trong 30 ngày qua</p>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="d-flex justify-content-end">
+                  <div
+                    class="text-white bg-secondary rounded-circle p-6 d-flex align-items-center justify-content-center">
+                    <i class="ti ti-currency-dollar fs-6"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div id="earning"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="row">
+  <div class="col-lg-4 d-flex align-items-stretch">
+    <div class="card w-100">
+      <div class="card-body p-4">
+        <div class="mb-4">
+          <h5 class="card-title fw-semibold">Giao dịch gần đây</h5>
+        </div>
+        <ul class="timeline-widget mb-0 position-relative mb-n5">
+          @if (ViewBag.RecentTransactions != null && ViewBag.RecentTransactions.Count > 0)
+          {
+            @foreach (var transaction in ViewBag.RecentTransactions)
+            {
+              <li class="timeline-item d-flex position-relative overflow-hidden">
+                <div class="timeline-time text-dark flex-shrink-0 text-end">
+                  @(transaction.NgayThanhToan?.ToString("HH:mm") ?? "N/A")
+                </div>
+                <div class="timeline-badge-wrap d-flex flex-column align-items-center">
+                  <span class="timeline-badge border-2 border border-primary flex-shrink-0 my-8"></span>
+                  <span class="timeline-badge-border d-block flex-shrink-0"></span>
+                </div>
+                <div class="timeline-desc fs-3 text-dark mt-n1">
+                  Thanh toán: @(transaction.GiaThanhToan != null ? String.Format("{0:N0}", transaction.GiaThanhToan) : "0") VNĐ
+                </div>
+              </li>
+            }
+          }
+          else
+          {
+            <li class="timeline-item d-flex position-relative overflow-hidden">
+              <div class="timeline-desc fs-3 text-dark mt-n1">Không có giao dịch gần đây</div>
+            </li>
+          }
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-8 d-flex align-items-stretch">
+    <div class="card w-100">
+      <div class="card-body p-4">
+        <h5 class="card-title fw-semibold mb-4">Top sản phẩm bán chạy</h5>
+        <div class="table-responsive">
+          <table class="table text-nowrap mb-0 align-middle">
+            <thead class="text-dark fs-4">
+              <tr>
+                <th class="border-bottom-0">
+                  <h6 class="fw-semibold mb-0">ID</h6>
+                </th>
+                <th class="border-bottom-0">
+                  <h6 class="fw-semibold mb-0">Tên sản phẩm</h6>
+                </th>
+                <th class="border-bottom-0">
+                  <h6 class="fw-semibold mb-0">Giá</h6>
+                </th>
+                <th class="border-bottom-0">
+                  <h6 class="fw-semibold mb-0">Số lượng đã bán</h6>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (ViewBag.TopProducts != null && ViewBag.TopProducts.Count > 0)
+              {
+                @foreach (var item in ViewBag.TopProducts)
+                {
+                  <tr>
+                    <td class="border-bottom-0"><h6 class="fw-semibold mb-0">@item.Product.Id</h6></td>
+                    <td class="border-bottom-0">
+                        <h6 class="fw-semibold mb-1">@item.Product.TenHangHoa</h6>
+                    </td>
+                    <td class="border-bottom-0">
+                      <p class="mb-0 fw-normal">@String.Format("{0:N0}", item.Product.GiaBan) VNĐ</p>
+                    </td>
+                    <td class="border-bottom-0">
+                      <h6 class="fw-semibold mb-0 fs-4">@item.TotalQuantity</h6>
+                    </td>
+                  </tr>
+                }
+              }
+              else
+              {
+                <tr>
+                  <td colspan="4" class="text-center">Không có dữ liệu</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Thống kê theo nhóm hàng -->
+<div class="row">
+  <div class="col-sm-12">
+    <div class="card w-100">
+      <div class="card-body p-4">
+        <h5 class="card-title fw-semibold mb-4">Thống kê theo nhóm hàng</h5>
+        <div class="table-responsive">
+          <table class="table text-nowrap mb-0 align-middle">
+            <thead class="text-dark fs-4">
+              <tr>
+                <th class="border-bottom-0">
+                  <h6 class="fw-semibold mb-0">ID</h6>
+                </th>
+                <th class="border-bottom-0">
+                  <h6 class="fw-semibold mb-0">Tên nhóm hàng</h6>
+                </th>
+                <th class="border-bottom-0">
+                  <h6 class="fw-semibold mb-0">Số lượng sản phẩm</h6>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (ViewBag.CategoryStats != null && ViewBag.CategoryStats.Count > 0)
+              {
+                @foreach (var cat in ViewBag.CategoryStats)
+                {
+                  <tr>
+                    <td class="border-bottom-0"><h6 class="fw-semibold mb-0">@cat.Category.Id</h6></td>
+                    <td class="border-bottom-0">
+                        <h6 class="fw-semibold mb-1">@cat.Category.TenNhomHang</h6>
+                    </td>
+                    <td class="border-bottom-0">
+                      <h6 class="fw-semibold mb-0 fs-4">@cat.ProductCount</h6>
+                    </td>
+                  </tr>
+                }
+              }
+              else
+              {
+                <tr>
+                  <td colspan="3" class="text-center">Không có dữ liệu</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+@if (ViewBag.ErrorMessage != null)
+{
+  <div class="row">
+    <div class="col-12">
+      <div class="alert alert-danger">
+        Lỗi: @ViewBag.ErrorMessage
+      </div>
+    </div>
+  </div>
+} 

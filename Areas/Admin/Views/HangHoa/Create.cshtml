@@ -1,0 +1,54 @@
+@model WebApp.Models.HangHoa
+@{
+    ViewData["Title"] = "Thêm mới hàng hóa";
+    Layout = "~/Views/Shared/_LayoutQuanLy.cshtml";
+}
+
+<div class="card">
+    <div class="card-header">
+        <h5>@ViewData["Title"]</h5>
+    </div>
+    <div class="card-body">
+        <form method="post" enctype="multipart/form-data">
+            <div class="mb-3">
+                <label for="MaHangHoa" class="form-label">Mã hàng hóa</label>
+                <input type="text" name="MaHangHoa" value="@Model?.MaHangHoa" class="form-control" />
+            </div>
+            <div class="mb-3">
+                <label for="TenHangHoa" class="form-label">Tên hàng hóa</label>
+                <input type="text" name="TenHangHoa" value="@Model?.TenHangHoa" class="form-control" />
+            </div>
+            <div class="mb-3">
+                <label for="IdNhomHang" class="form-label">Nhóm hàng</label>
+                <select name="IdNhomHang" class="form-control">
+                    <option value="">-- Chọn nhóm hàng --</option>
+                    @foreach (var nhom in ViewBag.NhomHangList)
+                    {
+                        <option value="@nhom.Id" @(nhom.Id == Model?.IdNhomHang ? "selected" : "")>@nhom.TenNhomHang</option>
+                    }
+                </select>
+            </div>
+            <div class="mb-3">
+                <label for="DonViTinh" class="form-label">Đơn vị tính</label>
+                <input type="text" name="DonViTinh" value="@Model?.DonViTinh" class="form-control" />
+            </div>
+            <div class="mb-3">
+                <label for="GiaBan" class="form-label">Giá bán</label>
+                <input type="number" name="GiaBan" value="@Model?.GiaBan" class="form-control" />
+            </div>
+            <div class="mb-3">
+                <label for="UrlhinhAnhChinhFile" class="form-label">Hình ảnh chính</label>
+                <input type="file" name="UrlhinhAnhChinhFile" class="form-control" />
+            </div>
+            <div class="mb-3">
+                <label for="MoTa" class="form-label">Mô tả</label>
+                <textarea name="MoTa" class="form-control">@Model?.MoTa</textarea>
+            </div>
+            <div class="mb-3">
+                <label for="Active" class="form-label">Hoạt động</label>
+                <input type="checkbox" name="Active" value="true" @(Model?.Active == true ? "checked" : "") />
+            </div>
+            <button type="submit" class="btn btn-primary">Thêm mới</button>
+        </form>
+    </div>
+</div>

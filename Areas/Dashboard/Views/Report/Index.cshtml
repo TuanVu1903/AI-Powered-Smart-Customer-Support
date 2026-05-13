@@ -1,0 +1,68 @@
+@{
+    ViewData["Title"] = "Báo cáo";
+    Layout = "~/Views/Shared/_LayoutQuanLy.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Báo cáo hệ thống</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 mb-4">
+                            <div class="card bg-primary text-white h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title">Báo cáo tổng quan</h5>
+                                    <p class="card-text">Xem tổng quan về số liệu của hệ thống</p>
+                                </div>
+                                <div class="card-footer d-flex align-items-center justify-content-between">
+                                    <a class="text-white stretched-link" href="@Url.Action("Summary", "Report", new { area = "Dashboard" })">
+                                        Xem chi tiết
+                                    </a>
+                                    <div class="text-white">
+                                        <i class="ti ti-chevron-right"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-4">
+                            <div class="card bg-success text-white h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title">Báo cáo nhóm hàng</h5>
+                                    <p class="card-text">Thống kê về các nhóm hàng trong hệ thống</p>
+                                </div>
+                                <div class="card-footer d-flex align-items-center justify-content-between">
+                                    <a class="text-white stretched-link" href="@Url.Action("ProductCategories", "Report", new { area = "Dashboard" })">
+                                        Xem chi tiết
+                                    </a>
+                                    <div class="text-white">
+                                        <i class="ti ti-chevron-right"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-4">
+                            <div class="card bg-info text-white h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title">Báo cáo khách hàng</h5>
+                                    <p class="card-text">Thống kê về khách hàng trong hệ thống</p>
+                                </div>
+                                <div class="card-footer d-flex align-items-center justify-content-between">
+                                    <a class="text-white stretched-link" href="@Url.Action("Customers", "Report", new { area = "Dashboard" })">
+                                        Xem chi tiết
+                                    </a>
+                                    <div class="text-white">
+                                        <i class="ti ti-chevron-right"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div> 

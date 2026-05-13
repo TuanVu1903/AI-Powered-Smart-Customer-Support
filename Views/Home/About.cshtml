@@ -1,0 +1,4495 @@
+@{
+    ViewData["Title"] = "NTV Store - Thời trang cho cuộc sống hiện đại";
+    ViewData["Description"] = "Cửa hàng thời trang NTV - Nơi bạn tìm thấy phong cách của riêng mình";
+    ViewData["Keywords"] = "thời trang, quần áo, phụ kiện, thời trang nam, thời trang nữ";
+    Layout = null; // Use standalone layout for homepage
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>@ViewData["Title"]</title>
+    <meta name="description" content="@ViewData["Description"]">
+    <meta name="keywords" content="@ViewData["Keywords"]">
+
+  <!-- Favicons -->
+    <link href="~/assets/img/favicon.png" rel="icon">
+    <link href="~/assets/img/apple-touch-icon.png" rel="apple-touch-icon">
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Nunito:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+
+  <!-- Vendor CSS Files -->
+    <link href="~/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link href="~/assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+    <link href="~/assets/vendor/swiper/swiper-bundle.min.css" rel="stylesheet">
+    <link href="~/assets/vendor/aos/aos.css" rel="stylesheet">
+    <link href="~/assets/vendor/glightbox/css/glightbox.min.css" rel="stylesheet">
+    <link href="~/assets/vendor/drift-zoom/drift-basic.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/bot.css" />
+  <!-- Main CSS File -->
+    <link href="~/assets/css/main.css" rel="stylesheet">
+
+    <style>
+    /* Enhanced Header Styles */
+    :root {
+      --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      --header-height: 80px;
+      --nav-height: 60px;
+    }
+
+    /* Keyframes Animations */
+    @@keyframes shimmer {
+      0% { left: -100%; }
+      100% { left: 100%; }
+    }
+
+    @@keyframes slideDown {
+      from {
+        transform: translateY(-100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    @@keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+
+    /* Top Bar Styles */
+    .index-page .top-bar {
+      background: linear-gradient(90deg, #1e3c72 0%, #2a5298 100%) !important;
+      padding: 8px 0;
+      font-size: 13px;
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+    .index-page .top-bar::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+      animation: shimmer 3s infinite;
+    }
+    .index-page .top-bar a {
+      color: rgba(255,255,255,0.9) !important;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+    .index-page .top-bar a:hover {
+      color: #fff !important;
+      text-shadow: 0 0 8px rgba(255,255,255,0.5);
+    }
+
+    /* Main Header Styles */
+    .index-page .header {
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 1000;
+    }
+    .index-page .main-header {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 15px 0;
+      transition: all 0.4s ease;
+    }
+
+    /* Sticky Header Effects */
+    .header-sticky {
+      position: fixed !important;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      animation: slideDown 0.4s ease-out;
+    }
+    .header-sticky .main-header {
+      padding: 10px 0;
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(25px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Logo Styles */
+    .index-page .logo {
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+    .index-page .logo:hover {
+      transform: scale(1.05);
+    }
+    .index-page .sitename {
+      background: var(--primary-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-size: 2rem;
+      font-weight: 700;
+      margin: 0;
+      text-shadow: none;
+      position: relative;
+    }
+    .index-page .sitename::after {
+      content: '';
+      position: absolute;
+      bottom: -5px;
+      left: 0;
+      width: 0;
+      height: 3px;
+      background: var(--primary-gradient);
+      transition: width 0.3s ease;
+    }
+    .index-page .logo:hover .sitename::after {
+      width: 100%;
+    }
+
+    /* Enhanced Search Form */
+    .search-form {
+      position: relative;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+    .search-form .input-group {
+      border-radius: 50px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      transition: all 0.3s ease;
+      background: white;
+    }
+    .search-form .input-group:hover {
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+      transform: translateY(-2px);
+    }
+    .search-form .form-control {
+      border: none;
+      padding: 15px 25px;
+      font-size: 15px;
+      background: transparent;
+      color: #333;
+    }
+    .search-form .form-control:focus {
+      box-shadow: none;
+      outline: none;
+    }
+    .search-form .form-control::placeholder {
+      color: #999;
+      font-weight: 400;
+    }
+    .search-form .btn {
+      border: none;
+      padding: 15px 20px;
+      background: var(--primary-gradient);
+      color: white;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .search-form .btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      transition: left 0.5s;
+    }
+    .search-form .btn:hover::before {
+      left: 100%;
+    }
+    .search-form .btn:hover {
+      transform: scale(1.05);
+    }
+
+    /* Header Actions */
+    .header-actions {
+      gap: 15px;
+    }
+    .header-action-btn {
+      position: relative;
+      background: none;
+      border: none;
+      color: #333;
+      font-size: 20px;
+      padding: 12px;
+      border-radius: 50%;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 48px;
+      height: 48px;
+    }
+    .header-action-btn:hover {
+      background: var(--primary-gradient);
+      color: white;
+      transform: translateY(-3px) scale(1.1);
+      box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+    }
+    .header-action-btn .badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      background: var(--secondary-gradient);
+      color: white;
+      border-radius: 50%;
+      min-width: 20px;
+      height: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: pulse 2s infinite;
+    }
+
+    /* Navigation Styles */
+    .index-page .header-nav {
+      background: linear-gradient(135deg, rgba(248, 249, 250, 0.95) 0%, rgba(255, 255, 255, 0.95) 100%);
+      backdrop-filter: blur(15px);
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 0;
+    }
+    .index-page .navmenu ul {
+      display: flex;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      justify-content: center;
+    }
+    .index-page .navmenu ul li {
+      position: relative;
+    }
+    .index-page .navmenu ul li a {
+      display: block;
+      padding: 18px 25px;
+      color: #333 !important;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    .index-page .navmenu ul li a::before {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 0;
+      height: 3px;
+      background: var(--primary-gradient);
+      transition: all 0.3s ease;
+      transform: translateX(-50%);
+    }
+    .index-page .navmenu ul li a:hover::before,
+    .index-page .navmenu ul li a.active::before {
+      width: 80%;
+}
+    .index-page .navmenu ul li a:hover, 
+    .index-page .navmenu ul li a.active {
+      color: #667eea !important;
+      background: rgba(102, 126, 234, 0.05);
+      transform: translateY(-2px);
+    }
+
+    /* Dropdown Styles */
+    .index-page .navmenu ul li .dropdown {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      background: white;
+      min-width: 200px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+      border-radius: 10px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(10px);
+      transition: all 0.3s ease;
+      z-index: 1000;
+    }
+    .index-page .navmenu ul li:hover .dropdown {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    /* Mobile Navigation Toggle */
+    .mobile-nav-toggle {
+      font-size: 24px;
+      color: #333;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .mobile-nav-toggle:hover {
+      color: #2563EB;
+      transform: scale(1.1);
+    }
+
+    /* Responsive Adjustments */
+    </style>
+    <style type="text/css">
+    @@media (max-width: 768px) {
+      .search-form {
+        max-width: 100%;
+        margin: 10px 0;
+      }
+      .header-actions {
+        gap: 10px;
+      }
+      .header-action-btn {
+        min-width: 40px;
+        height: 40px;
+        font-size: 18px;
+      }
+      .index-page .sitename {
+        font-size: 1.5rem;
+      }
+    }
+
+    /* Modern Elegant Theme */
+    :root {
+      --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      --accent-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      --dark-gradient: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+      --light-bg: #fafbfc;
+      --white: #ffffff;
+      --text-primary: #2d3748;
+      --text-secondary: #4a5568;
+      --text-muted: #718096;
+      --border-light: #e2e8f0;
+      --shadow-sm: 0 2px 4px rgba(0,0,0,0.04);
+      --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+      --shadow-lg: 0 8px 25px rgba(0,0,0,0.12);
+      --shadow-xl: 0 20px 40px rgba(0,0,0,0.15);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+    }
+    
+    body {
+      background: var(--light-bg) !important;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+      line-height: 1.6;
+      color: var(--text-primary);
+    }
+    
+    .main {
+      background: var(--light-bg);
+    }
+
+    /* Modern Hero Section */
+    .hero-slider-section {
+      position: relative;
+      min-height: 100vh;
+      overflow: hidden;
+      background: var(--white);
+      display: flex;
+      align-items: center;
+    }
+    
+    .hero-swiper {
+      width: 100%;
+      height: 100%;
+    }
+    
+    .hero-slide {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #2563EB;
+      min-height: 100vh;
+      padding: 0;
+    }
+    
+    .hero-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.1);
+      z-index: 1;
+    }
+    
+    .hero-content-wrapper {
+      position: relative;
+      z-index: 2;
+      padding: 80px 60px;
+    }
+    
+    .hero-content {
+      max-width: 600px;
+      color: white;
+    }
+    
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(10px);
+      color: white;
+      padding: 12px 24px;
+      border-radius: 50px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 32px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    
+    .hero-title {
+      font-size: 4.5rem;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 24px;
+      color: white;
+      letter-spacing: -0.02em;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+    
+    .gradient-text {
+      background: linear-gradient(45deg, #ffd700, #ffed4e);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      position: relative;
+    }
+    
+    .hero-subtitle {
+      font-size: 1.25rem;
+      line-height: 1.7;
+      margin-bottom: 40px;
+      color: rgba(255, 255, 255, 0.9);
+      max-width: 520px;
+      font-weight: 400;
+    }
+    
+    .hero-buttons {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 40px;
+      flex-wrap: wrap;
+    }
+    
+    .btn-hero-primary {
+      background: var(--primary-gradient);
+      color: white;
+      padding: 18px 36px;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      border: none;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      overflow: hidden;
+      font-size: 16px;
+    }
+    
+    .btn-hero-primary::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      transition: left 0.5s;
+    }
+    
+    .btn-hero-primary:hover::before {
+      left: 100%;
+    }
+    
+    .btn-hero-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-xl);
+      color: white;
+    }
+    
+    .btn-hero-secondary {
+      background: transparent;
+      color: white;
+      padding: 16px 32px;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: 600;
+      border: 2px solid rgba(255, 255, 255, 0.5);
+      transition: all 0.3s ease;
+      font-size: 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .btn-hero-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: white;
+      transform: translateY(-2px);
+      color: white;
+      box-shadow: var(--shadow-md);
+    }
+    
+    .hero-features {
+      display: flex;
+      gap: 30px;
+      flex-wrap: wrap;
+    }
+    
+    .hero-features .feature-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 15px;
+      font-weight: 500;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 16px 20px;
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+    }
+    
+    .hero-features .feature-item:hover {
+      transform: translateY(-2px);
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+    
+    .hero-features .feature-item i {
+      font-size: 20px;
+      color: #ffd700;
+    }
+    
+    /* Modern Hero Image Styles */
+    .hero-image-wrapper {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 40px;
+    }
+    
+    .hero-visual-container {
+      position: relative;
+      max-width: 550px;
+      width: 100%;
+    }
+    
+    .hero-main-visual {
+      position: relative;
+    }
+    
+    .hero-main-image {
+      width: 100%;
+      height: auto;
+      border-radius: var(--radius-xl);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.3);
+      transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      z-index: 2;
+    }
+    
+    .hero-main-image:hover {
+      transform: translateY(-10px) scale(1.02);
+      box-shadow: 0 35px 80px rgba(0, 0, 0, 0.4);
+    }
+    
+    /* Hero Decorations */
+    .hero-decorations {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+    
+    .decoration {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+    }
+    
+    .decoration-1 {
+      width: 80px;
+      height: 80px;
+      top: 10%;
+      right: -10%;
+      animation: float 6s ease-in-out infinite;
+    }
+    
+    .decoration-2 {
+      width: 60px;
+      height: 60px;
+      bottom: 20%;
+      left: -5%;
+      animation: float 8s ease-in-out infinite reverse;
+    }
+    
+    .decoration-3 {
+      width: 40px;
+      height: 40px;
+      top: 60%;
+      right: 10%;
+      animation: float 7s ease-in-out infinite;
+    }
+    
+    /* Floating Cards */
+    .floating-cards {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 3;
+    }
+    
+    .floating-card {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+      animation: float 6s ease-in-out infinite;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    
+    .trending-card {
+      top: 15%;
+      right: -15%;
+      width: 180px;
+      animation-delay: 0s;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .card-icon {
+      width: 40px;
+      height: 40px;
+      background: var(--primary-gradient);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 18px;
+    }
+    
+    .card-content {
+      flex: 1;
+    }
+    
+    .card-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .card-value {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    
+    .discount-card {
+      bottom: 15%;
+      left: -15%;
+      animation-delay: 3s;
+      width: 120px;
+      height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .discount-badge {
+      text-align: center;
+    }
+    
+    .discount-percent {
+      display: block;
+      font-size: 24px;
+      font-weight: 800;
+      color: #f5576c;
+      line-height: 1;
+    }
+    
+    .discount-text {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    
+    /* Responsive Design */
+    @@media (max-width: 992px) {
+      .hero-content-wrapper {
+        padding: 60px 40px;
+      }
+      
+      .hero-title {
+        font-size: 3.5rem;
+      }
+      
+      .hero-image-wrapper {
+        padding: 20px;
+        margin-top: 40px;
+      }
+      
+      .floating-card {
+        display: none;
+      }
+    }
+    
+    @@media (max-width: 768px) {
+      .hero-content-wrapper {
+        padding: 40px 20px;
+        text-align: center;
+      }
+      
+      .hero-title {
+        font-size: 2.8rem;
+      }
+      
+      .hero-subtitle {
+        font-size: 1.1rem;
+      }
+      
+      .hero-buttons {
+        flex-direction: column;
+        align-items: center;
+        gap: 15px;
+      }
+      
+      .hero-features {
+        justify-content: center;
+        gap: 15px;
+      }
+      
+      .hero-features .feature-item {
+        font-size: 14px;
+        padding: 12px 16px;
+      }
+    }
+    
+    .floating-card {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+      animation: float 3s ease-in-out infinite;
+    }
+    
+    .floating-card.card-1 {
+      top: 15%;
+      left: -15%;
+      animation-delay: 0s;
+    }
+    
+    .floating-card.card-2 {
+      bottom: 20%;
+      right: -10%;
+      animation-delay: 1.5s;
+    }
+    
+    .floating-card img {
+      width: 60px;
+      height: 60px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+    
+    .card-info h5 {
+      font-size: 14px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 8px;
+    }
+    
+    .card-info .price {
+      color: #2563EB;
+      font-weight: 700;
+      font-size: 16px;
+    }
+    
+    .discount-circle {
+      width: 80px;
+      height: 80px;
+      background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      box-shadow: 0 15px 35px rgba(238, 90, 36, 0.4);
+    }
+    
+    .discount-circle .percent {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1;
+    }
+    
+    .discount-circle .text {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+    
+    /* Countdown Timer */
+    .hero-countdown {
+      margin-bottom: 32px;
+    }
+    
+    .countdown-timer {
+      display: flex;
+      gap: 20px;
+    }
+    
+    .time-box {
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(10px);
+      border-radius: 15px;
+      padding: 20px;
+      text-align: center;
+      min-width: 80px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    
+    .time-value {
+      display: block;
+      font-size: 2rem;
+      font-weight: 800;
+      color: #ffd700;
+      line-height: 1;
+    }
+    
+    .time-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.8);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    
+    /* Swiper Navigation */
+    .hero-pagination {
+      bottom: 30px !important;
+    }
+    
+    .hero-pagination .swiper-pagination-bullet {
+      width: 12px;
+      height: 12px;
+      background: rgba(255, 255, 255, 0.5);
+      opacity: 1;
+      transition: all 0.3s ease;
+    }
+    
+    .hero-pagination .swiper-pagination-bullet-active {
+      background: white;
+      transform: scale(1.2);
+    }
+    
+    .hero-nav-btn {
+      color: white !important;
+      background: rgba(255, 255, 255, 0.2) !important;
+      backdrop-filter: blur(10px);
+      border-radius: 50% !important;
+      width: 50px !important;
+      height: 50px !important;
+      margin-top: -25px !important;
+      transition: all 0.3s ease !important;
+    }
+    
+    .hero-nav-btn:hover {
+      background: rgba(255, 255, 255, 0.3) !important;
+      transform: scale(1.1);
+    }
+    
+    .hero-nav-btn::after {
+      font-size: 18px !important;
+      font-weight: 600 !important;
+    }
+    
+    /* Animations */
+    @@keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-20px); }
+    }
+    
+    .min-vh-75 {
+      min-height: 75vh;
+    }
+
+    /* Modern Flash Sale Zone */
+    .flash-sale-zone {
+      background: var(--white);
+      color: var(--text-primary);
+      position: relative;
+      overflow: hidden;
+      padding: 100px 0;
+      margin: 60px 0;
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-md);
+    }
+    
+    .flash-sale-zone::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, rgba(102, 126, 234, 0.02) 0%, rgba(118, 75, 162, 0.02) 100%);
+      opacity: 1;
+    }
+    
+    .flash-sale-header {
+      position: relative;
+      z-index: 2;
+    }
+    
+    .flash-sale-title {
+      font-size: 2.8rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+    
+    .sale-badge {
+      background: var(--secondary-gradient);
+      color: white;
+      padding: 8px 20px;
+      border-radius: 25px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      animation: pulse 2s infinite;
+      box-shadow: var(--shadow-lg);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .flash-sale-subtitle {
+      font-size: 1.1rem;
+      color: var(--text-secondary);
+      margin: 0;
+      font-weight: 400;
+    }
+    
+    /* Flash Countdown */
+    .flash-countdown {
+      text-align: center;
+    }
+    
+    .countdown-label {
+      display: block;
+      font-size: 0.85rem;
+      color: #4a5568;
+      margin-bottom: 12px;
+      font-weight: 500;
+    }
+    
+    .countdown-display {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    
+    .countdown-item {
+      background: var(--white);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 16px 12px;
+      min-width: 70px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.3s ease;
+    }
+    
+    .countdown-item:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: rgba(102, 126, 234, 0.3);
+    }
+    
+    .countdown-number {
+      display: block;
+      font-size: 1.6rem;
+      font-weight: 800;
+      background: var(--primary-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+    }
+    
+    .countdown-text {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-top: 6px;
+      font-weight: 600;
+    }
+    
+    .countdown-separator {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #a0aec0;
+      animation: blink 1s infinite;
+    }
+    
+    @@keyframes blink {
+      0%, 50% { opacity: 1; }
+      51%, 100% { opacity: 0.3; }
+    }
+    
+    /* Flash Sale Slider */
+    .flash-sale-slider {
+      position: relative;
+      z-index: 2;
+      margin: 0 -15px;
+    }
+    
+    .flash-product-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      margin: 0 12px;
+      border: 1px solid var(--border-light);
+      position: relative;
+    }
+    
+    .flash-product-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--primary-gradient);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      z-index: 1;
+      border-radius: var(--radius-lg);
+    }
+    
+    .flash-product-card:hover::before {
+      opacity: 0.02;
+    }
+    
+    .flash-product-card:hover {
+      transform: translateY(-8px);
+      box-shadow: var(--shadow-xl);
+      border-color: rgba(102, 126, 234, 0.2);
+    }
+    
+    .product-image-wrapper {
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 1;
+    }
+    
+    .product-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s ease;
+    }
+    
+    .flash-product-card:hover .product-image {
+      transform: scale(1.1);
+    }
+    
+    .discount-badge {
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      padding: 8px 12px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      z-index: 3;
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+    
+    .product-overlay {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      opacity: 0;
+      transform: translateX(20px);
+      transition: all 0.3s ease;
+    }
+    
+    .flash-product-card:hover .product-overlay {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    
+    .product-overlay .btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.9);
+      border: none;
+      color: #333;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(10px);
+    }
+    
+    .product-overlay .btn:hover {
+      background: #2563EB;
+      color: white;
+      transform: scale(1.1);
+    }
+    
+    .product-info {
+      padding: 24px;
+      color: var(--text-primary);
+      position: relative;
+      z-index: 2;
+    }
+    
+    .product-name {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      line-height: 1.4;
+      color: var(--text-primary);
+      transition: color 0.3s ease;
+    }
+    
+    .flash-product-card:hover .product-name {
+      color: #2563EB;
+    }
+    
+    .product-rating {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 15px;
+    }
+    
+    .stars {
+      display: flex;
+      gap: 2px;
+    }
+    
+    .stars i {
+      color: #ffc107;
+      font-size: 0.9rem;
+    }
+    
+    .rating-count {
+      font-size: 0.8rem;
+      color: #718096;
+    }
+    
+    .price-section {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+    
+    .original-price {
+      text-decoration: line-through;
+      color: #a0aec0;
+      font-size: 0.85rem;
+    }
+    
+    .sale-price {
+      color: #2563EB;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+    
+    .progress-bar {
+      width: 100%;
+      height: 4px;
+      background: #f1f5f9;
+      border-radius: 2px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      border-radius: 2px;
+      transition: width 0.3s ease;
+    }
+    
+    .sold-count {
+      font-size: 0.75rem;
+      color: #718096;
+      font-weight: 500;
+    }
+    
+    /* Flash Sale Navigation */
+    .flash-nav-next,
+    .flash-nav-prev {
+      background: rgba(255, 255, 255, 0.9) !important;
+      color: #667eea !important;
+      width: 50px !important;
+      height: 50px !important;
+      border-radius: 50% !important;
+      margin-top: -25px !important;
+      transition: all 0.3s ease !important;
+      backdrop-filter: blur(10px);
+    }
+    
+    .flash-nav-next:hover,
+    .flash-nav-prev:hover {
+      background: white !important;
+      transform: scale(1.1);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    }
+    
+    .flash-nav-next::after,
+    .flash-nav-prev::after {
+      font-size: 18px !important;
+      font-weight: 700 !important;
+    }
+    
+    /* View All Button */
+    .btn-view-all {
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+      border: 2px solid rgba(255, 255, 255, 0.5);
+      padding: 15px 30px;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(10px);
+    }
+    
+    .btn-view-all:hover {
+      background: white;
+      color: #2563EB;
+      border-color: white;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Modern Categories Section */
+    .categories-section {
+      background: var(--light-bg);
+      padding: 120px 0;
+    }
+    
+    .section-title {
+      font-size: 3rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 16px;
+      letter-spacing: -0.02em;
+    }
+    
+    .section-subtitle {
+      font-size: 1.2rem;
+      color: var(--text-secondary);
+      margin-bottom: 0;
+      font-weight: 400;
+    }
+    
+    .category-card {
+      background: var(--white);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      border: 1px solid var(--border-light);
+      height: 100%;
+      position: relative;
+    }
+    
+    .category-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--primary-gradient);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      z-index: 1;
+    }
+    
+    .category-card:hover::before {
+      opacity: 0.03;
+    }
+    
+    .category-card:hover {
+      transform: translateY(-12px);
+      box-shadow: var(--shadow-xl);
+      border-color: rgba(102, 126, 234, 0.2);
+    }
+    
+    .category-card.large-card {
+      min-height: 320px;
+    }
+    
+    .category-card.small-card {
+      min-height: 280px;
+    }
+    
+    .category-image {
+      position: relative;
+      overflow: hidden;
+      height: 200px;
+    }
+    
+    .large-card .category-image {
+      height: 220px;
+    }
+    
+    .category-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s ease;
+    }
+    
+    .category-card:hover .category-image img {
+      transform: scale(1.05);
+    }
+    
+    .category-content {
+      padding: 32px;
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+    
+    .category-content h3 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+      transition: color 0.3s ease;
+    }
+    
+    .category-card:hover .category-content h3 {
+      color: #2563EB;
+    }
+    
+    .category-content h4 {
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+      transition: color 0.3s ease;
+    }
+    
+    .category-card:hover .category-content h4 {
+      color: #2563EB;
+    }
+    
+    .category-content p {
+      font-size: 1rem;
+      color: var(--text-secondary);
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+    
+    .btn-category {
+      background: var(--primary-gradient);
+      color: white;
+      border: none;
+      padding: 14px 28px;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 1rem;
+      text-decoration: none;
+      transition: all 0.4s ease;
+      display: inline-block;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .btn-category::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      transition: left 0.5s;
+    }
+    
+    .btn-category:hover::before {
+      left: 100%;
+    }
+    
+    .btn-category:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-lg);
+      color: white;
+    }
+    
+    .category-link {
+      color: #2563EB;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.3s ease;
+    }
+    
+    .category-link:hover {
+      color: #764ba2;
+      transform: translateX(4px);
+    }
+    
+    /* Style cho các sản phẩm - Homepage specific */
+    .index-page .product-item {
+      margin-bottom: 30px;
+      transition: transform 0.3s, box-shadow 0.3s;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff !important;
+      box-shadow: 0 0 15px rgba(0,0,0,0.08);
+      position: relative;
+    }
+    .index-page .product-item:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+    .index-page .product-card {
+      padding-bottom: 15px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+    .index-page .product-image {
+      position: relative;
+      overflow: hidden;
+      padding-top: 100%; /* Tỷ lệ khung hình 1:1 */
+    }
+    .index-page .product-image img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: all 0.5s ease;
+    }
+    .index-page .product-image .hover-image {
+      opacity: 0;
+    }
+    .index-page .product-item:hover .product-image .default-image {
+      opacity: 0;
+    }
+    .index-page .product-item:hover .product-image .hover-image {
+      opacity: 1;
+    }
+    .product-image .badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 1;
+      background-color: #0d6efd;
+      color: white;
+      font-size: 0.8rem;
+      padding: 0.4rem 0.8rem;
+      border-radius: 3px;
+      font-weight: 600;
+    }
+    .product-info {
+      padding: 15px;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .product-title {
+      font-size: 1rem;
+      margin-bottom: 10px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+    .product-title a {
+      color: #333;
+      text-decoration: none;
+      transition: color 0.3s ease;
+}
+    .product-title a:hover {
+      color: #0d6efd;
+    }
+    .product-price {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: #0d6efd;
+    }
+    .product-rating {
+      display: flex;
+      align-items: center;
+      margin-top: auto;
+    }
+    .product-rating .bi-star-fill {
+      color: #ffc107;
+      font-size: 0.9rem;
+      margin-right: 2px;
+    }
+    .product-rating span {
+      color: #6c757d;
+      font-size: 0.8rem;
+      margin-left: 5px;
+      opacity: 0.8;
+    }
+    .product-overlay {
+      position: absolute;
+      bottom: -60px;
+      left: 0;
+      width: 100%;
+      background: rgba(255,255,255,0.9);
+      padding: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: bottom 0.3s ease;
+    }
+    .product-item:hover .product-overlay {
+      bottom: 0;
+    }
+    .btn-cart {
+      background: #0d6efd;
+      color: white;
+    border: none;
+    padding: 8px 15px;
+      border-radius: 4px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+    .btn-cart:hover {
+      background: #0b5ed7;
+      color: white;
+    }
+    .product-actions {
+      display: flex;
+      gap: 5px;
+    }
+    .action-btn {
+      width: 35px;
+      height: 35px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f8f9fa;
+      border-radius: 50%;
+      color: #333;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+    .action-btn:hover {
+      background: #0d6efd;
+      color: white;
+    }
+    
+    /* Style cho form tìm kiếm - Homepage specific */
+    .index-page .search-form .input-group-append .btn {
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
+    }
+    .index-page .search-form .btn-outline-light {
+      color: #333 !important;
+      border-color: #ced4da;
+      border-left: none;
+    }
+    .index-page .search-form .btn-outline-light:first-child {
+      border-right: none;
+    }
+    .index-page .search-form .btn-outline-light:hover {
+      background-color: #f8f9fa !important;
+      color: var(--primary-color, #0d6efd) !important;
+    }
+    
+    /* Hero section - Homepage specific */
+    .index-page .hero {
+      padding: 0rem 0 4rem;
+      background: linear-gradient(120deg, #f8f9fa 0%, #e9ecef 100%) !important;
+      overflow: hidden;
+    }
+    
+    .hero .promo-badge {
+      display: inline-block;
+      background: rgba(13, 110, 253, 0.1);
+      color: #0d6efd;
+      font-weight: 500;
+      font-size: 0.9rem;
+      padding: 0.5rem 1rem;
+      border-radius: 30px;
+      margin-bottom: 1.5rem;
+    }
+    
+    .hero h1 {
+      font-size: 3rem;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 1.5rem;
+      color: #212529;
+    }
+    
+    .hero h1 span {
+      color: #0d6efd;
+    }
+    
+    .hero p {
+      font-size: 1.1rem;
+      color: #6c757d;
+      margin-bottom: 2rem;
+      max-width: 90%;
+    }
+    
+    .hero-cta {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+    }
+    
+    .btn-shop, .btn-collection {
+      padding: 0.8rem 1.5rem;
+      font-weight: 600;
+      border-radius: 5px;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+    
+    .btn-shop {
+      background: #0d6efd;
+      color: white;
+    }
+    
+    .btn-shop:hover {
+      background: #0b5ed7;
+      color: white;
+    }
+    
+    .btn-collection {
+      background: transparent;
+      color: #212529;
+      border: 1px solid #dee2e6;
+    }
+    
+    .btn-collection:hover {
+      background: #f8f9fa;
+      color: #0d6efd;
+      border-color: #0d6efd;
+    }
+    
+    .hero-features {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+    }
+    
+    .feature-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+      color: #6c757d;
+    }
+    
+    .feature-item i {
+      color: #0d6efd;
+      font-size: 1.2rem;
+    }
+    
+    .hero-image {
+      position: relative;
+      padding-top: 2rem;
+    }
+    
+    .hero-image .main-product {
+      width: 100%;
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+    
+    .floating-product {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      background: white;
+      padding: 10px;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+      gap: 10px;
+      max-width: 200px;
+    }
+    
+    .floating-product img {
+      width: 50px;
+      height: 50px;
+      border-radius: 5px;
+      object-fit: cover;
+    }
+    
+    .floating-product .product-info {
+      padding: 0;
+    }
+    
+    .floating-product h4 {
+      font-size: 0.9rem;
+      margin: 0 0 3px 0;
+      font-weight: 600;
+    }
+    
+    .floating-product .price {
+      font-size: 0.8rem;
+      color: #0d6efd;
+      font-weight: 700;
+    }
+    
+    .product-1 {
+      top: 20%;
+      left: -50px;
+    }
+    
+    .product-2 {
+      bottom: 15%;
+      right: -30px;
+    }
+    
+    .discount-badge {
+      position: absolute;
+      width: 80px;
+      height: 80px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #0d6efd;
+      color: white;
+      border-radius: 50%;
+      top: 10%;
+      right: 10%;
+      box-shadow: 0 5px 15px rgba(13, 110, 253, 0.3);
+      animation: pulse 2s infinite;
+    }
+    
+    
+    
+    .discount-badge .percent {
+      font-size: 1.5rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+    
+    .discount-badge .text {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    
+    
+      
+      .hero-cta {
+        justify-content: center;
+      }
+      
+      .hero-features {
+        justify-content: center;
+      }
+      
+      .hero-image {
+        margin-top: 3rem;
+      }
+      
+      .discount-badge {
+        width: 70px;
+        height: 70px;
+      }
+
+     /* Fix layout overlapping for product list - Homepage specific */
+     .index-page .product-list {
+      position: relative;
+       background: #fff !important;
+    }
+     .index-page .isotope-container {
+      overflow: visible !important;
+    }
+     .index-page .product-item, 
+     .index-page .product-card {
+      z-index: 2;
+      position: relative;
+    }
+     
+     /* Voice Agent Button Styles */
+     .voice-agent-btn {
+       position: relative !important;
+       background: #28a745 !important;
+       color: white !important;
+       border: none !important;
+       border-radius: 50% !important;
+       width: 40px !important;
+       height: 40px !important;
+       display: flex !important;
+       align-items: center !important;
+       justify-content: center !important;
+       cursor: pointer !important;
+       margin: 0 5px !important;
+       flex-shrink: 0 !important;
+       transition: all 0.3s ease !important;
+     }
+     
+     .voice-agent-btn:hover {
+       background: #218838 !important;
+       transform: scale(1.1) !important;
+     }
+     
+     .voice-agent-btn.listening {
+       background: #dc3545 !important;
+       animation: voice-pulse 1.5s infinite !important;
+     }
+     
+     .voice-agent-btn.processing {
+       background: #ffc107 !important;
+       animation: voice-rotate 1s linear infinite !important;
+     }
+     
+     .voice-wave-animation {
+       position: absolute;
+       width: 100%;
+       height: 100%;
+       border-radius: 50%;
+       border: 2px solid rgba(255, 255, 255, 0.3);
+       animation: voice-wave 2s linear infinite;
+       opacity: 0;
+     }
+     
+     .voice-agent-btn.listening .voice-wave-animation {
+       opacity: 1;
+     }
+     
+     @* @keyframes voice-pulse {
+       0%, 100% { transform: scale(1); }
+       50% { transform: scale(1.05); }
+     } *@
+     
+     @* @keyframes voice-rotate {
+       from { transform: rotate(0deg); }
+       to { transform: rotate(360deg); }
+     }
+     
+     @keyframes voice-wave {
+       0% {
+         transform: scale(1);
+         opacity: 0.3;
+       }
+       50% {
+         opacity: 0.1;
+       }
+       100% {
+         transform: scale(1.5);
+         opacity: 0;
+       }
+     } *@
+     
+     /* Voice status messages */
+     .voice-status-message {
+       background: #e3f2fd;
+       border-left: 4px solid #2196f3;
+       padding: 10px;
+       margin: 10px 0;
+       border-radius: 4px;
+       font-style: italic;
+       color: #1976d2;
+       font-size: 14px;
+     }
+     
+     .voice-status-message.error {
+       background: #ffebee;
+       border-left-color: #f44336;
+       color: #c62828;
+    }
+}
+
+    </style>
+    <style>
+/* Hero Section */
+.about-hero {
+    position: relative;
+    height: 60vh;
+    min-height: 500px;
+    background: #2563EB;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    text-align: center;
+    overflow: hidden;
+}
+
+.about-hero::before {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="white" opacity="0.1"/><circle cx="75" cy="75" r="1" fill="white" opacity="0.1"/><circle cx="50" cy="10" r="1" fill="white" opacity="0.1"/><circle cx="10" cy="60" r="1" fill="white" opacity="0.1"/><circle cx="90" cy="40" r="1" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>') repeat;
+    opacity: 0.3;
+}
+
+.about-hero-content {
+    position: relative;
+    z-index: 1;
+    max-width: 800px;
+    padding: 0 20px;
+}
+
+.about-hero h1 {
+    font-size: 3.5rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    animation: fadeInUp 0.8s ease;
+}
+
+.about-hero p {
+    font-size: 1.3rem;
+    line-height: 1.8;
+    opacity: 0.95;
+    animation: fadeInUp 1s ease;
+}
+
+/* Story Section */
+.story-section {
+    padding: 100px 0;
+    background: #fff;
+}
+
+.story-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: center;
+    margin-bottom: 80px;
+}
+
+.story-text h2 {
+    font-size: 2.5rem;
+    color: #2c3e50;
+    margin-bottom: 1.5rem;
+    font-weight: 700;
+}
+
+.story-text p {
+    font-size: 1.1rem;
+    line-height: 1.8;
+    color: #555;
+    margin-bottom: 1rem;
+}
+
+.story-image {
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+    height: 400px;
+}
+
+.story-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+}
+
+.story-image:hover img {
+    transform: scale(1.05);
+}
+
+/* Values Section */
+.values-section {
+    padding: 100px 0;
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+}
+
+.values-section h2 {
+    text-align: center;
+    font-size: 2.8rem;
+    color: #2c3e50;
+    margin-bottom: 3rem;
+    font-weight: 700;
+}
+
+.values-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 40px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.value-card {
+    background: white;
+    padding: 40px 30px;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.value-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+}
+
+.value-icon {
+    width: 80px;
+    height: 80px;
+    background: #2563EB;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    font-size: 2rem;
+    color: white;
+}
+
+.value-card h3 {
+    font-size: 1.5rem;
+    color: #2c3e50;
+    margin-bottom: 1rem;
+    font-weight: 600;
+}
+
+.value-card p {
+    color: #666;
+    line-height: 1.6;
+}
+
+/* Stats Section */
+.stats-section {
+    padding: 80px 0;
+    background: #2563EB;
+    color: white;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 40px;
+    text-align: center;
+}
+
+.stat-item h3 {
+    font-size: 3.5rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    counter-reset: number;
+}
+
+.stat-item p {
+    font-size: 1.2rem;
+    opacity: 0.9;
+}
+
+/* Team Section */
+.team-section {
+    padding: 100px 0;
+    background: #fff;
+}
+
+.team-section h2 {
+    text-align: center;
+    font-size: 2.8rem;
+    color: #2c3e50;
+    margin-bottom: 3rem;
+    font-weight: 700;
+}
+
+.team-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 40px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.team-card {
+    text-align: center;
+    transition: transform 0.3s ease;
+}
+
+.team-card:hover {
+    transform: translateY(-10px);
+}
+
+.team-photo {
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    margin: 0 auto 20px;
+    overflow: hidden;
+    border: 5px solid #2563EB;
+    background: #2563EB;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.team-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.team-photo .placeholder {
+    font-size: 4rem;
+    color: white;
+}
+
+.team-card h4 {
+    font-size: 1.3rem;
+    color: #2c3e50;
+    margin-bottom: 5px;
+}
+
+.team-card .role {
+    color: #2563EB;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.team-card p {
+    color: #666;
+    font-size: 0.95rem;
+}
+
+/* Timeline Section */
+.timeline-section {
+    padding: 100px 0;
+    background: #f8f9fa;
+}
+
+.timeline-section h2 {
+    text-align: center;
+    font-size: 2.8rem;
+    color: #2c3e50;
+    margin-bottom: 3rem;
+    font-weight: 700;
+}
+
+.timeline {
+    max-width: 800px;
+    margin: 0 auto;
+    position: relative;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 4px;
+    height: 100%;
+    background: #2563EB;
+}
+
+.timeline-item {
+    display: flex;
+    margin-bottom: 50px;
+    position: relative;
+}
+
+.timeline-item:nth-child(odd) {
+    flex-direction: row;
+}
+
+.timeline-item:nth-child(even) {
+    flex-direction: row-reverse;
+}
+
+.timeline-content {
+    width: 45%;
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+}
+
+.timeline-year {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #2563EB;
+    color: white;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1.2rem;
+    box-shadow: 0 5px 20px rgba(37, 99, 235, 0.4);
+}
+
+.timeline-content h4 {
+    color: #2563EB;
+    margin-bottom: 10px;
+    font-size: 1.3rem;
+}
+
+/* CTA Section */
+.cta-section {
+    padding: 100px 0;
+    background: #2563EB;
+    text-align: center;
+    color: white;
+}
+
+.cta-section h2 {
+    font-size: 2.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.cta-section p {
+    font-size: 1.2rem;
+    margin-bottom: 2rem;
+    opacity: 0.9;
+}
+
+.cta-buttons {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.btn-cta {
+    padding: 15px 40px;
+    font-size: 1.1rem;
+    border-radius: 50px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.btn-primary-cta {
+    background: white;
+    color: #2563EB;
+}
+
+.btn-primary-cta:hover {
+    background: #f0f0f0;
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    color: #2563EB;
+    text-decoration: none;
+}
+
+.btn-outline-cta {
+    background: transparent;
+    color: white;
+    border: 2px solid white;
+}
+
+.btn-outline-cta:hover {
+    background: white;
+    color: #2563EB;
+    transform: translateY(-3px);
+    text-decoration: none;
+}
+
+/* Animations */
+@@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@@keyframes countUp {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* Responsive */
+@@media (max-width: 768px) {
+    .about-hero h1 {
+        font-size: 2.5rem;
+    }
+    
+    .about-hero p {
+        font-size: 1.1rem;
+    }
+    
+    .story-content {
+        grid-template-columns: 1fr;
+        gap: 30px;
+    }
+    
+    .timeline::before {
+        left: 20px;
+    }
+    
+    .timeline-item {
+        flex-direction: row !important;
+        padding-left: 60px;
+    }
+    
+    .timeline-content {
+        width: 100%;
+    }
+    
+    .timeline-year {
+        left: 20px;
+        transform: none;
+        width: 60px;
+        height: 60px;
+        font-size: 1rem;
+    }
+    
+    .cta-buttons {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .values-grid {
+        grid-template-columns: 1fr;
+        gap: 30px;
+    }
+    
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 30px;
+    }
+}
+
+@@media (max-width: 480px) {
+    .about-hero {
+        height: 50vh;
+        min-height: 400px;
+    }
+    
+    .about-hero h1 {
+        font-size: 2rem;
+    }
+    
+    .story-section,
+    .values-section,
+    .team-section,
+    .timeline-section {
+        padding: 60px 0;
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+</head>
+
+<body class="index-page">
+
+  <header id="header" class="header position-relative">
+    <!-- Top Bar -->
+    <div class="top-bar d-none d-md-block">
+      <div class="container-fluid container-xl">
+        <div class="row align-items-center">
+          <div class="col-md-6">
+            <div class="d-flex align-items-center">
+              <i class="bi bi-lightning-fill me-2"></i>
+              <span>🔥 Flash Sale: Giảm đến 50% - Miễn phí vận chuyển toàn quốc</span>
+            </div>
+          </div>
+          <div class="col-md-6 text-end">
+            <div class="d-flex align-items-center justify-content-end gap-3">
+              <a href="tel:+84123456789" class="text-decoration-none">
+                <i class="bi bi-telephone me-1"></i>Hotline: 0123.456.789
+              </a>
+              <a href="mailto:support@ntvstore.com" class="text-decoration-none">
+                <i class="bi bi-envelope me-1"></i>support@ntvstore.com
+              </a>
+              <div class="social-links d-flex gap-2">
+                <a href="#" class="text-decoration-none"><i class="bi bi-facebook"></i></a>
+                <a href="#" class="text-decoration-none"><i class="bi bi-instagram"></i></a>
+                <a href="#" class="text-decoration-none"><i class="bi bi-tiktok"></i></a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Header -->
+    <div class="main-header">
+      <div class="container-fluid container-xl">
+        <div class="d-flex py-3 align-items-center justify-content-between">
+
+          <!-- Logo -->
+          <a href="/" class="logo d-flex align-items-center">
+            <!-- Uncomment the line below if you also wish to use an image logo -->
+            <!-- <img src="assets/img/logo.webp" alt=""> -->
+            <h1 class="sitename">NTV Store</h1>
+          </a>
+
+          <!-- Search -->
+          <form action="/Search" method="get" class="search-form desktop-search-form">
+            <div class="input-group">
+              <input type="text" name="key" class="form-control" placeholder="Tìm kiếm sản phẩm" value="@ViewBag.SearchKey">
+              <div class="input-group-append d-flex">
+                <button type="button" class="btn btn-outline-light" data-bs-toggle="modal" data-bs-target="#imageSearchModal">
+                  <i class="bi bi-camera"></i>
+                </button>
+                <button class="btn" type="submit">
+                  <i class="bi bi-search"></i>
+                </button>
+                </div>
+            </div>
+          </form>
+
+          <!-- Actions -->
+          <div class="header-actions d-flex align-items-center justify-content-end">
+            <!-- Account -->
+            <div class="dropdown account-dropdown">
+                <button class="header-action-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                @if (ViewBag.KH != null && !string.IsNullOrEmpty(ViewBag.Avatar))
+                                {
+                    <img src="/img/Avatar/@ViewBag.Avatar"
+                        alt="Avatar"
+                        class="rounded-circle"
+                        style="width:24px; height:24px; object-fit:cover; margin-right:4px;" />
+                    <span class="ms-1">@ViewBag.KH.TenKhachHang</span>
+                }
+                else if (ViewBag.KH != null)
+                {
+                    <span>@ViewBag.KH.TenKhachHang</span>
+                        }
+                        else
+                        {
+                    <i class="bi bi-person"></i>
+                        }
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                            @if (ViewBag.KH != null)
+                            {
+                        <li class="dropdown-header">
+                            <strong>@ViewBag.KH.TenKhachHang</strong>
+                        </li>
+                        <li><hr class="dropdown-divider" /></li>
+                        <li>
+                            <a class="dropdown-item" href="/Auth/Logout">
+                                <i class="bi bi-box-arrow-right me-2"></i>Đăng xuất
+                            </a>
+                        </li>
+                            }
+                            else
+                            {
+                        <li>
+                            <a class="dropdown-item" href="/Auth">
+                                <i class="bi bi-box-arrow-in-right me-2"></i>Đăng nhập
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="/Auth/Register">
+                                <i class="bi bi-pencil-square me-2"></i>Đăng ký
+                    </a>
+                        </li>
+                    }
+                </ul>
+    </div>
+
+            <!-- Mobile Search Toggle -->
+            <button class="header-action-btn mobile-search-toggle d-xl-none" type="button" data-bs-toggle="collapse" data-bs-target="#mobileSearch" aria-expanded="false" aria-controls="mobileSearch">
+              <i class="bi bi-search"></i>
+                    </button>
+
+            <!-- Wishlist -->
+            <a href="account.html" class="header-action-btn d-none d-md-block" title="Danh sách yêu thích">
+              <i class="bi bi-heart"></i>
+              <span class="badge">0</span>
+            </a>
+
+            <!-- Cart -->
+            <a href="/Cart" class="header-action-btn" title="Giỏ hàng">
+              <i class="bi bi-cart3"></i>
+              <span class="badge" data-cart-count>0</span>
+            </a>
+
+            <!-- Mobile Navigation Toggle -->
+            <i class="mobile-nav-toggle d-xl-none bi bi-list me-0"></i>
+
+    </div>
+                            </div>
+                        </div>
+                    </div>
+
+    <!-- Navigation -->
+    <div class="header-nav">
+      <div class="container-fluid container-xl">
+        <div class="position-relative">
+          <nav id="navmenu" class="navmenu">
+            <ul>
+              <li><a href="/" >Trang chủ</a></li>
+              <li><a href="/About" class="active">Giới thiệu</a></li>
+              <li><a href="category.html">Danh mục</a></li>
+              <li><a href="product-details.html">Chi tiết sản phẩm</a></li>
+              <li><a href="/Cart">Giỏ hàng</a></li>
+              <li><a href="/Cart/Checkout">Thanh toán</a></li>
+              <li class="dropdown"><a href="#"><span>Danh mục</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+                <ul>
+                  <li><a href="#">Thời trang nam</a></li>
+                  <li><a href="#">Thời trang nữ</a></li>
+                  <li><a href="#">Phụ kiện</a></li>
+                  <li><a href="#">Giày dép</a></li>
+                </ul>
+              </li>
+              <li><a href="contact.html">Liên hệ</a></li>
+            </ul>
+                </nav>
+            </div>
+                                </div>
+                            </div>
+
+    <!-- Mobile Search Form -->
+    <div class="collapse" id="mobileSearch">
+      <div class="container">
+        <form action="/Search" method="get" class="search-form">
+          <div class="input-group">
+            <input type="text" name="key" class="form-control" placeholder="Tìm kiếm sản phẩm" value="@ViewBag.SearchKey">
+            <div class="input-group-append d-flex">
+              <button class="btn" type="submit">
+                <i class="bi bi-search"></i>
+              </button>
+              <button type="button" class="btn btn-outline-light" data-bs-toggle="modal" data-bs-target="#imageSearchModal">
+                <i class="bi bi-camera"></i>
+              </button>
+                        </div>
+                        </div>
+        </form>
+                    </div>
+            </div>
+
+  </header>
+
+  <main class="main">
+<section class="about-hero">
+    <div class="about-hero-content">
+        <h1>Câu chuyện của chúng tôi</h1>
+        <p>Hành trình khơi dậy phong cách và sự tự tin cho hàng triệu người Việt</p>
+    </div>
+</section>
+
+<!-- Story Section -->
+<section class="story-section">
+    <div class="container">
+        <div class="story-content">
+            <div class="story-text">
+                <h2>Khởi đầu từ đam mê</h2>
+                <p>
+                    NTV Store được thành lập vào năm 2020 với mục tiêu mang đến những sản phẩm thời trang 
+                    chất lượng cao, phong cách hiện đại với giá cả phải chăng cho người Việt trẻ.
+                </p>
+                <p>
+                    Chúng tôi tin rằng thời trang không chỉ là quần áo, mà là cách bạn thể hiện bản thân, 
+                    là sự tự tin và là nghệ thuật sống. Mỗi sản phẩm được chúng tôi lựa chọn kỹ lưỡng 
+                    để đảm bảo chất lượng và phong cách phù hợp với xu hướng toàn cầu.
+                </p>
+            </div>
+            <div class="story-image">
+                <img src="/img/about/about-wide-1.webp" 
+                     alt="NTV Store - Câu chuyện thương hiệu"
+                     onerror="this.src='https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=800&h=600&fit=crop&crop=center'">
+            </div>
+        </div>
+
+        <div class="story-content">
+            <div class="story-image">
+                <img src="/img/blog/blog-hero-2.webp" 
+                     alt="Đội ngũ NTV Store"
+                     onerror="this.src='https://images.unsplash.com/photo-1556905055-8f358a7a47b2?w=800&h=600&fit=crop&crop=center'">
+            </div>
+            <div class="story-text">
+                <h2>Sứ mệnh của chúng tôi</h2>
+                <p>
+                    Tại NTV Store, chúng tôi không chỉ bán quần áo - chúng tôi tạo ra những trải nghiệm mua sắm 
+                    đáng nhớ và giúp khách hàng tìm thấy phong cách riêng của mình.
+                </p>
+                <p>
+                    Với đội ngũ tư vấn chuyên nghiệp và công nghệ hiện đại như AI, AR Virtual Try-On, 
+                    chúng tôi cam kết mang đến trải nghiệm mua sắm tuyệt vời nhất cho khách hàng.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Values Section -->
+<section class="values-section">
+    <div class="container">
+        <h2>Giá trị cốt lõi</h2>
+        <div class="values-grid">
+            <div class="value-card">
+                <div class="value-icon">
+                    <i class="bi bi-heart"></i>
+                </div>
+                <h3>Chất lượng</h3>
+                <p>Chúng tôi cam kết chỉ cung cấp những sản phẩm chất lượng cao, được kiểm tra kỹ lưỡng trước khi đến tay khách hàng.</p>
+            </div>
+            <div class="value-card">
+                <div class="value-icon">
+                    <i class="bi bi-lightning"></i>
+                </div>
+                <h3>Đổi mới</h3>
+                <p>Luôn tiên phong trong việc ứng dụng công nghệ mới như AI, AR để mang đến trải nghiệm mua sắm tốt nhất.</p>
+            </div>
+            <div class="value-card">
+                <div class="value-icon">
+                    <i class="bi bi-people"></i>
+                </div>
+                <h3>Khách hàng</h3>
+                <p>Khách hàng là trung tâm của mọi hoạt động. Chúng tôi lắng nghe và không ngừng cải thiện dịch vụ.</p>
+            </div>
+            <div class="value-card">
+                <div class="value-icon">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+                <h3>Tin cậy</h3>
+                <p>Xây dựng niềm tin thông qua sự minh bạch, chính sách đổi trả linh hoạt và dịch vụ hậu mãi tận tâm.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="stats-section">
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-item">
+                <h3 data-count="50000">0</h3>
+                <p>Khách hàng hài lòng</p>
+            </div>
+            <div class="stat-item">
+                <h3 data-count="10000">0</h3>
+                <p>Sản phẩm chất lượng</p>
+            </div>
+            <div class="stat-item">
+                <h3 data-count="100">0</h3>
+                <p>Thương hiệu đối tác</p>
+            </div>
+            <div class="stat-item">
+                <h3 data-count="4">0</h3>
+                <p>Năm kinh nghiệm</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Team Section -->
+<section class="team-section">
+    <div class="container">
+        <h2>Đội ngũ của chúng tôi</h2>
+        <div class="team-grid">
+            <div class="team-card">
+                <div class="team-photo">
+                    <div class="placeholder">👨‍💼</div>
+                </div>
+                <h4>Nguyễn Văn Nam</h4>
+                <div class="role">CEO & Founder</div>
+                <p>10+ năm kinh nghiệm trong ngành thời trang và công nghệ. Tầm nhìn chiến lược và đam mê đổi mới.</p>
+            </div>
+            <div class="team-card">
+                <div class="team-photo">
+                    <div class="placeholder">👩‍💻</div>
+                </div>
+                <h4>Trần Thị Hương</h4>
+                <div class="role">CTO</div>
+                <p>Chuyên gia công nghệ với kinh nghiệm phát triển các hệ thống e-commerce và AI.</p>
+            </div>
+            <div class="team-card">
+                <div class="team-photo">
+                    <div class="placeholder">👨‍🎨</div>
+                </div>
+                <h4>Lê Minh Tuấn</h4>
+                <div class="role">Creative Director</div>
+                <p>Tài năng sáng tạo với khả năng nắm bắt xu hướng thời trang và thiết kế trải nghiệm người dùng.</p>
+            </div>
+            <div class="team-card">
+                <div class="team-photo">
+                    <div class="placeholder">👩‍💼</div>
+                </div>
+                <h4>Phạm Thị Lan</h4>
+                <div class="role">Head of Marketing</div>
+                <p>Chuyên gia marketing số với kinh nghiệm xây dựng thương hiệu và chiến lược truyền thông.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Timeline Section -->
+<section class="timeline-section">
+    <div class="container">
+        <h2>Hành trình phát triển</h2>
+        <div class="timeline">
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <h4>Khởi nghiệp</h4>
+                    <p>Thành lập NTV Store với 3 thành viên sáng lập và ý tưởng cách mạng hóa trải nghiệm mua sắm thời trang online.</p>
+                </div>
+                <div class="timeline-year">2020</div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <h4>Mở rộng sản phẩm</h4>
+                    <p>Ra mắt 1000+ sản phẩm đa dạng từ các thương hiệu uy tín. Đạt 10,000 khách hàng đầu tiên.</p>
+                </div>
+                <div class="timeline-year">2021</div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <h4>Công nghệ AI</h4>
+                    <p>Tích hợp AI recommendation system và Virtual Try-On. Trải nghiệm mua sắm thông minh hơn.</p>
+                </div>
+                <div class="timeline-year">2022</div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <h4>Voice Commerce</h4>
+                    <p>Tiên phong triển khai Voice Agent và mua sắm bằng giọng nói tại Việt Nam.</p>
+                </div>
+                <div class="timeline-year">2023</div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <h4>Tương lai</h4>
+                    <p>Mở rộng ra khu vực Đông Nam Á với công nghệ AR/VR và trải nghiệm metaverse shopping.</p>
+                </div>
+                <div class="timeline-year">2024</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section">
+    <div class="container">
+        <h2>Hãy cùng chúng tôi tạo nên phong cách của bạn</h2>
+        <p>Khám phá bộ sưu tập thời trang đa dạng và trải nghiệm mua sắm thông minh</p>
+        <div class="cta-buttons">
+            <a href="/" class="btn-cta btn-primary-cta">Khám phá ngay</a>
+            <a href="/Contact" class="btn-cta btn-outline-cta">Liên hệ với chúng tôi</a>
+        </div>
+    </div>
+</section>
+
+  </main>
+
+  <footer id="footer" class="footer">
+    <div class="footer-newsletter">
+      <div class="container">
+        <div class="row justify-content-center">
+          <div class="col-lg-8 text-center">
+            <h2>Đăng ký nhận tin</h2>
+            <p>Nhận thông báo về các ưu đãi đặc biệt, sản phẩm mới và khuyến mãi hấp dẫn.</p>
+            <form action="forms/newsletter.php" method="post" class="php-email-form">
+              <div class="newsletter-form d-flex">
+                <input type="email" name="email" placeholder="Nhập email của bạn" required="">
+                <button type="submit">Đăng ký</button>
+            </div>
+              <div class="loading">Đang gửi...</div>
+              <div class="error-message"></div>
+              <div class="sent-message">Đăng ký nhận tin thành công!</div>
+            </form>
+                        </div>
+                    </div>
+                        </div>
+                        </div>
+
+    <div class="footer-main">
+      <div class="container">
+        <div class="row gy-4">
+          <div class="col-lg-3 col-md-6 col-sm-12">
+            <div class="footer-widget footer-about">
+              <a href="/" class="logo">
+                <span class="sitename">NTV Store</span>
+              </a>
+              <p>Chúng tôi cung cấp những sản phẩm thời trang chất lượng cao với giá cả phải chăng, mang đến phong cách riêng cho mỗi khách hàng.</p>
+              <div class="footer-contact mt-4">
+                <div class="contact-item">
+                  <i class="bi bi-geo-alt"></i>
+                  <span>123 Đường Thời Trang, Quận 1, TP. HCM</span>
+                    </div>
+                <div class="contact-item">
+                  <i class="bi bi-telephone"></i>
+                  <span>0123.456.789</span>
+                </div>
+                <div class="contact-item">
+                  <i class="bi bi-envelope"></i>
+                  <span>contact@ntvstore.com</span>
+            </div>
+                        </div>
+                    </div>
+                        </div>
+
+          <div class="col-lg-2 col-md-6 col-sm-6">
+            <div class="footer-widget">
+              <h4>Mua sắm</h4>
+              <ul class="footer-links">
+                <li><a href="category.html">Sản phẩm mới</a></li>
+                <li><a href="category.html">Bán chạy nhất</a></li>
+                <li><a href="category.html">Thời trang nữ</a></li>
+                <li><a href="category.html">Thời trang nam</a></li>
+                <li><a href="category.html">Phụ kiện</a></li>
+                <li><a href="category.html">Khuyến mãi</a></li>
+              </ul>
+                        </div>
+                    </div>
+
+          <div class="col-lg-2 col-md-6 col-sm-6">
+            <div class="footer-widget">
+              <h4>Hỗ trợ</h4>
+              <ul class="footer-links">
+                <li><a href="support.html">Trung tâm trợ giúp</a></li>
+                <li><a href="account.html">Theo dõi đơn hàng</a></li>
+                <li><a href="shiping-info.html">Thông tin vận chuyển</a></li>
+                <li><a href="return-policy.html">Đổi trả & Hoàn tiền</a></li>
+                <li><a href="#">Hướng dẫn chọn size</a></li>
+                <li><a href="contact.html">Liên hệ</a></li>
+              </ul>
+                </div>
+            </div>
+
+          <div class="col-lg-2 col-md-6 col-sm-6">
+            <div class="footer-widget">
+              <h4>Công ty</h4>
+              <ul class="footer-links">
+                <li><a href="/About">Về chúng tôi</a></li>
+                <li><a href="/About">Tuyển dụng</a></li>
+                <li><a href="/About">Tin tức</a></li>
+                <li><a href="/About">Liên kết</a></li>
+                <li><a href="/About">Trách nhiệm xã hội</a></li>
+                <li><a href="/About">Nhà đầu tư</a></li>
+              </ul>
+                        </div>
+                    </div>
+
+          <div class="col-lg-3 col-md-6 col-sm-6">
+            <div class="footer-widget">
+              <h4>Tải ứng dụng</h4>
+              <p>Mua sắm tiện lợi hơn với ứng dụng di động</p>
+              <div class="app-buttons">
+                <a href="#" class="app-btn">
+                  <i class="bi bi-apple"></i>
+                  <span>App Store</span>
+                </a>
+                <a href="#" class="app-btn">
+                  <i class="bi bi-google-play"></i>
+                  <span>Google Play</span>
+                </a>
+                        </div>
+              <div class="social-links mt-4">
+                <h5>Theo dõi chúng tôi</h5>
+                <div class="social-icons">
+                  <a href="#" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+                  <a href="#" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+                  <a href="#" aria-label="Twitter"><i class="bi bi-twitter-x"></i></a>
+                  <a href="#" aria-label="TikTok"><i class="bi bi-tiktok"></i></a>
+                  <a href="#" aria-label="Pinterest"><i class="bi bi-pinterest"></i></a>
+                  <a href="#" aria-label="YouTube"><i class="bi bi-youtube"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+                        </div>
+                    </div>
+                        </div>
+
+    <div class="footer-bottom">
+      <div class="container">
+        <div class="payment-methods d-flex align-items-center justify-content-center">
+          <span>Chấp nhận thanh toán:</span>
+          <div class="payment-icons">
+            <i class="bi bi-credit-card" aria-label="Thẻ tín dụng"></i>
+            <i class="bi bi-paypal" aria-label="PayPal"></i>
+            <i class="bi bi-bank" aria-label="Chuyển khoản"></i>
+            <i class="bi bi-wallet2" aria-label="Ví điện tử"></i>
+            <i class="bi bi-cash" aria-label="Tiền mặt"></i>
+                        </div>
+                    </div>
+
+        <div class="legal-links">
+          <a href="tos.html">Điều khoản dịch vụ</a>
+          <a href="privacy.html">Chính sách bảo mật</a>
+          <a href="tos.html">Cài đặt cookie</a>
+                </div>
+
+        <div class="copyright text-center">
+          <p>© <span>Bản quyền</span> <strong class="sitename">NTV Store</strong>. Đã đăng ký Bản quyền.</p>
+            </div>
+                        </div>
+                    </div>
+  </footer>
+
+  <!-- Scroll Top -->
+  <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center"><i class="bi bi-arrow-up-short"></i></a>
+
+  <!-- Chatbot Toggle Button -->
+    <button id="chatbot-toggler">
+      <span><i class="bi bi-chat-dots-fill"></i></span>
+      <span><i class="bi bi-x-lg"></i></span>
+    </button>
+
+  <!-- Chatbot Popup -->
+    <div class="chatbot-popup">
+        <!-- Chatbot Header -->
+        <div class="chat-header">
+            <div class="header-info">
+              <img class="chatbot-logo" src="img/robotic.png" alt="Chatbot Logo">
+              <h2 class="logo-text">Trợ lý NTV</h2>
+            </div>
+          <button id="close-chatbot"><i class="bi bi-chevron-down"></i></button>
+        </div>
+
+        <!-- Chatbot Body -->
+        <div class="chat-body">
+            <div class="message bot-message">
+              <img class="bot-avatar" src="img/robotic.png" alt="Chatbot Logo">
+              <div class="message-text">
+                  Xin chào quý khách! <br> 
+                  Tôi là trợ lý ảo của NTV Store, tôi có thể giúp gì cho bạn hôm nay?
+              </div>
+            </div>
+        </div>
+
+        <!-- Chatbot Footer -->
+        <div class="chat-footer">
+            <form action="#" class="chat-form">
+              <textarea placeholder="Nhập tin nhắn của bạn..." class="message-input" required></textarea>
+                <div class="chat-controls">
+                  <button type="button" id="emoji-picker" title="Chọn biểu tượng cảm xúc">
+                      <i class="bi bi-emoji-smile"></i>
+                  </button>
+                    <div class="file-upload-wrapper">
+                        <input type="file" accept="image/*" id="file-input" hidden />
+                      <img src="#" alt="File đính kèm" />
+                      <button type="button" id="file-upload" title="Đính kèm hình ảnh">
+                          <i class="bi bi-paperclip"></i>
+                      </button>
+                      <button type="button" id="file-cancel" title="Hủy đính kèm">
+                          <i class="bi bi-x"></i>
+                      </button>
+                    </div>
+                  <!-- Voice Agent Button -->
+                  <button type="button" id="voice-agent-btn" class="voice-agent-btn" title="Nhấn để nói" 
+                          style="position: relative; background: #28a745; color: white; border: none; border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; cursor: pointer; margin: 0 5px; flex-shrink: 0;">
+                      <i class="bi bi-mic-fill" id="voice-icon"></i>
+                      <div class="voice-wave-animation"></div>
+                  </button>
+                  <button type="submit" id="send-message" title="Gửi tin nhắn">
+                      <i class="bi bi-send-fill"></i>
+                  </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+  <!-- Emoji Mart script -->
+    <script src="https://cdn.jsdelivr.net/npm/emoji-mart@latest/dist/browser.js"></script>
+    <!-- Chatbot script -->
+    <script src="js/bot.js"></script>
+    <!-- Cart Badge Scripts -->
+    <script src="~/js/cart-badge.js"></script>
+
+  <!-- Preloader -->
+  <div id="preloader"></div>
+
+  <!-- Vendor JS Files -->
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script> 
+  <script src="~/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="~/assets/vendor/php-email-form/validate.js"></script>
+  <script src="~/assets/vendor/swiper/swiper-bundle.min.js"></script>
+  <script src="~/assets/vendor/aos/aos.js"></script>
+  <script src="~/assets/vendor/imagesloaded/imagesloaded.pkgd.min.js"></script>
+  <script src="~/assets/vendor/isotope-layout/isotope.pkgd.min.js"></script>
+  <script src="~/assets/vendor/glightbox/js/glightbox.min.js"></script>
+  <script src="~/assets/vendor/drift-zoom/Drift.min.js"></script>
+  <script src="~/assets/vendor/purecounter/purecounter_vanilla.js"></script>
+  <!-- Main JS File -->
+  <script src="~/assets/js/main.js"></script>
+  <!-- Home Page Scripts -->
+  <script src="~/js/IndexHome.js"></script>
+  <script>
+    $(document).ready(function() {
+      fetchHangHoa();
+      fetchNhomHang();
+    });
+  </script>
+
+  <!-- Modal tìm kiếm bằng hình ảnh -->
+  <div class="modal fade" id="imageSearchModal" tabindex="-1" aria-labelledby="imageSearchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header border-0">
+          <h5 class="modal-title" id="imageSearchModalLabel">Tìm kiếm bằng hình ảnh</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <form action="/search" method="POST" enctype="multipart/form-data">
+            <div class="text-center mb-4">
+              <div class="upload-preview mb-3">
+                <img id="previewImage" src="#" alt="Xem trước" style="max-width: 100%; max-height: 200px; display: none;">
+              </div>
+              <div class="upload-zone position-relative mb-3 mx-auto" style="width: 100%; max-width: 300px; height: 150px; border: 2px dashed #ccc; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                <input type="file" name="imageFile" id="imageFileInput" accept="image/*" class="position-absolute" style="width: 100%; height: 100%; opacity: 0; cursor: pointer;">
+                <div class="text-center" id="uploadPlaceholder">
+                  <i class="bi bi-cloud-upload" style="font-size: 2rem;"></i>
+                  <p class="mb-0 mt-2">Kéo thả hoặc nhấp để chọn ảnh</p>
+                </div>
+              </div>
+            </div>
+            <div class="d-grid">
+              <button type="submit" class="btn btn-primary">
+                <i class="bi bi-search me-2"></i>Tìm kiếm sản phẩm tương tự
+              </button>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer border-0 justify-content-center">
+          <p class="text-muted small">Hệ thống sẽ tìm kiếm các sản phẩm có hình ảnh giống với ảnh bạn tải lên</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Script xử lý hiển thị ảnh preview -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const imageInput = document.getElementById('imageFileInput');
+      const previewImage = document.getElementById('previewImage');
+      const uploadPlaceholder = document.getElementById('uploadPlaceholder');
+      
+      imageInput.addEventListener('change', function() {
+        const file = this.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = function(e) {
+            previewImage.src = e.target.result;
+            previewImage.style.display = 'block';
+            uploadPlaceholder.style.display = 'none';
+          }
+          reader.readAsDataURL(file);
+        } else {
+          previewImage.style.display = 'none';
+          uploadPlaceholder.style.display = 'block';
+        }
+      });
+    });
+  </script>
+
+  <!-- Voice Agent CSS -->
+  <link rel="stylesheet" href="~/css/voice-agent.css" type="text/css">
+  <link rel="stylesheet" href="~/css/voice-chatbot.css" type="text/css">
+
+  <!-- Voice Agent Scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.0/signalr.min.js"></script>
+  <script src="~/js/voice-agent.js"></script>
+  
+  <!-- Voice Agent Integration Script -->
+  <script>
+    $(document).ready(function() {
+      console.log('Voice Agent Integration: Starting initialization...');
+      
+      // Check if user is logged in
+      // Remove login check - allow everyone to use Voice Agent
+      console.log('Voice Agent: Available for all users');
+
+      // Wait a bit for all elements to be ready
+      setTimeout(function() {
+        console.log('Voice Agent: Initializing...');
+        
+        // Check if VoiceAgent class exists
+        if (typeof VoiceAgent === 'undefined') {
+          console.error('Voice Agent: VoiceAgent class not found');
+          return;
+        }
+
+        // Initialize Voice Agent
+        const voiceAgent = new VoiceAgent({
+          language: 'vi-VN',
+          apiBaseUrl: '/',
+          debug: true
+        });
+
+        // Get DOM elements with jQuery
+        const $voiceBtn = $('#voice-agent-btn');
+        const $voiceIcon = $('#voice-icon');
+        const $messageInput = $('.message-input');
+        const $chatBody = $('.chat-body');
+
+        console.log('DOM Elements found:', {
+          voiceBtn: $voiceBtn.length,
+          voiceIcon: $voiceIcon.length,
+          messageInput: $messageInput.length,
+          chatBody: $chatBody.length
+        });
+
+        if ($voiceBtn.length === 0 || $voiceIcon.length === 0 || $messageInput.length === 0 || $chatBody.length === 0) {
+          console.error('Voice Agent: Required DOM elements not found');
+          return;
+        }
+
+        // Voice Agent Event Handlers
+        voiceAgent.on('start', function() {
+          $voiceBtn.addClass('listening');
+          $voiceIcon.removeClass().addClass('bi bi-mic-mute-fill');
+          addVoiceStatusMessage('🎤 Đang nghe... Hãy nói lệnh của bạn');
+          console.log('Voice Agent: Started listening');
+        });
+
+        voiceAgent.on('end', function() {
+          $voiceBtn.removeClass('listening processing');
+          $voiceIcon.removeClass().addClass('bi bi-mic-fill');
+          console.log('Voice Agent: Stopped listening');
+        });
+
+        voiceAgent.on('interim', function(data) {
+          // Show interim results
+          console.log('Voice Agent: Interim result:', data.transcript);
+          addVoiceStatusMessage('🎤 Đang nghe: "' + data.transcript + '"');
+        });
+
+        voiceAgent.on('result', function(data) {
+          // Add user voice message to chat
+          console.log('Voice Agent: Final result:', data.transcript, 'Confidence:', data.confidence);
+          addUserMessage('🎤 ' + data.transcript);
+          removeVoiceStatusMessages();
+        });
+
+        // Remove old VoiceAgent event handlers - using direct integration now
+
+        // Voice Button Click Handler - Direct Integration
+        $voiceBtn.on('click', function() {
+          console.log('🎤 Voice Button Clicked!');
+          
+          // Immediate visual feedback
+          $voiceBtn.css('background', '#ff0000');
+          setTimeout(() => $voiceBtn.css('background', '#28a745'), 200);
+          
+          // Add immediate test message
+          addVoiceStatusMessage('🎤 Nút đã được nhấn! Đang khởi tạo...');
+          
+          if ($voiceBtn.hasClass('listening')) {
+            // Stop listening
+            stopVoiceRecognition();
+          } else {
+            // Start listening
+            startVoiceRecognition();
+          }
+        });
+        
+        let currentRecognition = null;
+        
+        function startVoiceRecognition() {
+          console.log('🎤 Starting Voice Recognition...');
+          
+          // Immediate visual feedback
+          $voiceBtn.addClass('processing');
+          addVoiceStatusMessage('🔄 Đang khởi tạo nhận diện giọng nói...');
+          
+          // Check browser support
+          if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+            console.error('❌ Speech Recognition not supported');
+            addVoiceStatusMessage('❌ Trình duyệt không hỗ trợ nhận diện giọng nói. Vui lòng sử dụng Chrome hoặc Edge.', 'error');
+            $voiceBtn.removeClass('processing');
+            return;
+          }
+          
+          console.log('✅ Speech Recognition supported');
+          
+          // Request microphone permission
+          addVoiceStatusMessage('🎤 Đang yêu cầu quyền truy cập microphone...');
+          
+          navigator.mediaDevices.getUserMedia({audio: true})
+            .then(stream => {
+              console.log('✅ Microphone permission granted');
+              stream.getTracks().forEach(track => track.stop()); // Stop immediately, just checking permission
+              
+              addVoiceStatusMessage('✅ Đã có quyền microphone. Đang khởi tạo...');
+              
+              // Initialize Speech Recognition
+              const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+              currentRecognition = new SpeechRecognition();
+              
+              console.log('🔧 Configuring Speech Recognition...');
+              
+              currentRecognition.continuous = false;
+              currentRecognition.interimResults = true;
+              currentRecognition.lang = 'vi-VN';
+              currentRecognition.maxAlternatives = 1;
+              
+              // Event handlers
+              currentRecognition.onstart = () => {
+                console.log('🎤 Speech Recognition Started - LISTENING NOW!');
+                $voiceBtn.removeClass('processing').addClass('listening');
+                $voiceIcon.removeClass().addClass('bi bi-mic-mute-fill');
+                addVoiceStatusMessage('🎤 ĐANG NGHE... Hãy nói lệnh của bạn!');
+                
+                // Visual confirmation
+                $voiceBtn.css('background', '#dc3545'); // Red color
+                console.log('🎨 Button should be RED now');
+              };
+              
+              currentRecognition.onresult = (event) => {
+                console.log('🎤 Speech Recognition Results:', event.results);
+                
+                const results = Array.from(event.results);
+                const finalResult = results.find(result => result.isFinal);
+                
+                if (finalResult) {
+                  const transcript = finalResult[0].transcript.trim();
+                  const confidence = finalResult[0].confidence;
+                  
+                  console.log('🎤 Final Result:', transcript, 'Confidence:', confidence);
+                  
+                  if (confidence > 0.6) {
+                    // Add user message to chat
+                    addUserMessage('🎤 ' + transcript);
+                    removeVoiceStatusMessages();
+                    
+                    // Process command with Groq
+                    processVoiceCommand(transcript);
+                  } else {
+                    addVoiceStatusMessage('❌ Không nghe rõ, vui lòng nói lại', 'error');
+                  }
+                } else {
+                  // Show interim results
+                  const interimTranscript = results
+                    .filter(result => !result.isFinal)
+                    .map(result => result[0].transcript)
+                    .join('');
+                  
+                  if (interimTranscript) {
+                    console.log('🎤 Interim:', interimTranscript);
+                    addVoiceStatusMessage('🎤 Đang nghe: "' + interimTranscript + '"');
+                  }
+                }
+              };
+              
+              currentRecognition.onerror = (event) => {
+                console.error('🎤 Speech Recognition Error:', event.error);
+                const errorMessages = {
+                  'no-speech': 'Không nghe thấy giọng nói',
+                  'audio-capture': 'Không thể truy cập microphone',
+                  'not-allowed': 'Quyền truy cập microphone bị từ chối',
+                  'network': 'Lỗi kết nối mạng'
+                };
+                const message = errorMessages[event.error] || 'Có lỗi xảy ra';
+                addVoiceStatusMessage('❌ ' + message, 'error');
+                stopVoiceRecognition();
+              };
+              
+              currentRecognition.onend = () => {
+                console.log('🎤 Speech Recognition Ended');
+                stopVoiceRecognition();
+              };
+              
+              // Start recognition
+              currentRecognition.start();
+              
+            })
+            .catch(err => {
+              console.error('🎤 Microphone Error:', err);
+              $voiceBtn.removeClass('processing listening');
+              
+              let errorMessage = '❌ Lỗi microphone: ';
+              if (err.name === 'NotAllowedError') {
+                errorMessage += 'Quyền truy cập bị từ chối. Vui lòng cho phép microphone và thử lại.';
+              } else if (err.name === 'NotFoundError') {
+                errorMessage += 'Không tìm thấy microphone. Vui lòng kiểm tra thiết bị.';
+              } else {
+                errorMessage += err.message || 'Không thể truy cập microphone.';
+              }
+              
+              addVoiceStatusMessage(errorMessage, 'error');
+              
+              // Show help message
+              setTimeout(() => {
+                addVoiceStatusMessage('💡 Hướng dẫn: Click vào biểu tượng 🔒 bên trái URL → Cho phép Microphone → Refresh trang', 'info');
+              }, 2000);
+            });
+        }
+        
+        function stopVoiceRecognition() {
+          console.log('🛑 Stopping Voice Recognition...');
+          
+          if (currentRecognition) {
+            currentRecognition.stop();
+            currentRecognition = null;
+            console.log('✅ Recognition stopped and cleared');
+          }
+          
+          // Reset button state
+          $voiceBtn.removeClass('listening processing');
+          $voiceIcon.removeClass().addClass('bi bi-mic-fill');
+          $voiceBtn.css('background', '#28a745'); // Green color
+          
+          console.log('🎨 Button should be GREEN now');
+          
+          // Clear status messages after a delay
+          setTimeout(() => {
+            removeVoiceStatusMessages();
+          }, 1000);
+        }
+        
+        // Process voice command with Groq LLM
+        async function processVoiceCommand(transcript) {
+          console.log('🤖 Processing command:', transcript);
+          
+          $voiceBtn.addClass('processing');
+          addVoiceStatusMessage('🤖 Đang xử lý lệnh...');
+          
+          try {
+            // Call Groq API directly
+            const response = await callGroqAPI(transcript);
+            
+            if (response && response.action) {
+              // Enhanced processing for actions that need additional data
+              const enhancedResponse = await enhanceResponseWithData(response, transcript);
+              
+              // Add bot response to chat
+              addBotMessage(enhancedResponse.message || 'Đã thực hiện lệnh của bạn');
+              
+              // Execute action
+              executeVoiceAction(enhancedResponse);
+            } else {
+              addBotMessage('Xin lỗi, tôi không hiểu lệnh này. Vui lòng thử lại.');
+            }
+            
+          } catch (error) {
+            console.error('🤖 Command processing error:', error);
+            addBotMessage('Xin lỗi, có lỗi xảy ra khi xử lý lệnh của bạn.');
+          } finally {
+            $voiceBtn.removeClass('processing');
+            removeVoiceStatusMessages();
+          }
+        }
+        
+        // Enhance response with additional data from APIs
+        async function enhanceResponseWithData(response, originalCommand) {
+          try {
+            // For actions that need product information
+            if (response.action === 'ADD_TO_CART' || response.action === 'VIEW_PRODUCT_DETAILS') {
+              // Try to find product by name if no productId provided
+              if (!response.productId && response.keyword) {
+                const products = await searchProducts(response.keyword);
+                if (products && products.length > 0) {
+                  response.productId = products[0].Id; // Use first match
+                  
+                  // Use Vietnamese name if available, fallback to English
+                  const productName = products[0].TenHangHoa_vi || products[0].TenHangHoa;
+                  response.message = `Tìm thấy sản phẩm "${productName}". ${response.message}`;
+                  
+                  // Add more context if multiple products found
+                  if (products.length > 1) {
+                    response.message += ` (Tìm thấy ${products.length} sản phẩm phù hợp)`;
+                  }
+                }
+              }
+            }
+            
+            return response;
+          } catch (error) {
+            console.error('Error enhancing response:', error);
+            return response; // Return original response if enhancement fails
+          }
+        }
+        
+        // Search products using API - Enhanced for Vietnamese
+        async function searchProducts(keyword) {
+          try {
+            const response = await fetch('/api/GetAllHangHoa');
+            if (!response.ok) throw new Error('Failed to fetch products');
+            
+            const allProducts = await response.json();
+            
+            // Filter products by keyword - search both Vietnamese and English names
+            const filteredProducts = allProducts.filter(product => {
+              const searchKeyword = keyword.toLowerCase();
+              
+              // Search in Vietnamese name (priority)
+              if (product.TenHangHoa_vi && 
+                  product.TenHangHoa_vi.toLowerCase().includes(searchKeyword)) {
+                return true;
+              }
+              
+              // Fallback to English name
+              if (product.TenHangHoa && 
+                  product.TenHangHoa.toLowerCase().includes(searchKeyword)) {
+                return true;
+              }
+              
+              return false;
+            });
+            
+            // Sort by Vietnamese name priority
+            filteredProducts.sort((a, b) => {
+              const aHasVi = a.TenHangHoa_vi && a.TenHangHoa_vi.toLowerCase().includes(keyword.toLowerCase());
+              const bHasVi = b.TenHangHoa_vi && b.TenHangHoa_vi.toLowerCase().includes(keyword.toLowerCase());
+              
+              if (aHasVi && !bHasVi) return -1;
+              if (!aHasVi && bHasVi) return 1;
+              return 0;
+            });
+            
+            return filteredProducts.slice(0, 5); // Return top 5 matches
+          } catch (error) {
+            console.error('Error searching products:', error);
+            return [];
+          }
+        }
+        
+        // Call Groq API directly from JavaScript
+        async function callGroqAPI(command) {
+          console.log('🌐 Calling Groq API for:', command);
+          
+          const prompt = `
+Bạn là AI assistant cho website thương mại điện tử. Phân tích lệnh tiếng Việt và trả về JSON.
+
+Lệnh của người dùng: "${command}"
+
+Các hành động có thể:
+- SEARCH_PRODUCT: tìm kiếm sản phẩm (trích xuất từ khóa)
+- VIEW_CART: xem giỏ hàng
+- CHECKOUT: thanh toán
+- NAVIGATE_HOME: về trang chủ
+- VIEW_PRODUCT_DETAILS: xem chi tiết sản phẩm (cần productId)
+- ADD_TO_CART: thêm sản phẩm vào giỏ hàng (cần productId)
+- DELETE_CART_ITEM: xóa sản phẩm khỏi giỏ hàng (cần cartItemId)
+- LOGIN: đăng nhập
+- LOGOUT: đăng xuất
+- VIEW_PROFILE: xem/sửa thông tin cá nhân
+- CHANGE_PASSWORD: đổi mật khẩu
+
+Trả về JSON format:
+{
+  "action": "SEARCH_PRODUCT",
+  "keyword": "từ khóa tìm kiếm",
+  "message": "Phản hồi bằng tiếng Việt"
+}`;
+
+          try {
+            // Option 1: Call your existing Python service
+            const response = await fetch('http://localhost:8000/api/chat', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({
+                text: prompt
+              })
+            });
+            
+            if (!response.ok) {
+              throw new Error(`HTTP ${response.status}`);
+            }
+            
+            const data = await response.json();
+            console.log('🌐 Groq Response:', data);
+            
+            // Parse the response
+            try {
+              const parsed = JSON.parse(data.answer);
+              return parsed;
+            } catch {
+              // Fallback parsing if not JSON
+              return parseCommandFallback(command);
+            }
+            
+          } catch (error) {
+            console.error('🌐 Groq API Error:', error);
+            // Fallback to rule-based parsing
+            return parseCommandFallback(command);
+          }
+        }
+        
+        // Fallback command parsing - Updated with all actions
+        function parseCommandFallback(command) {
+          console.log('🔄 Using fallback parsing for:', command);
+          
+          command = command.toLowerCase();
+          
+          // Search products
+          if (command.includes('tìm') || command.includes('search')) {
+            const keyword = command
+              .replace(/tìm|search|tìm kiếm|cho tôi xem|sản phẩm/g, '')
+              .trim();
+            
+            return {
+              action: 'SEARCH_PRODUCT',
+              keyword: keyword,
+              message: `Đang tìm kiếm "${keyword}" cho bạn...`
+            };
+          }
+          
+          // Cart actions
+          if (command.includes('giỏ hàng') || command.includes('cart')) {
+            return {
+              action: 'VIEW_CART',
+              message: 'Đang mở giỏ hàng của bạn...'
+            };
+          }
+          
+          // Checkout
+          if (command.includes('thanh toán') || command.includes('checkout') || command.includes('mua')) {
+            return {
+              action: 'CHECKOUT',
+              message: 'Đang chuyển đến trang thanh toán...'
+            };
+          }
+          
+          // Navigation
+          if (command.includes('trang chủ') || command.includes('home') || command.includes('về nhà')) {
+            return {
+              action: 'NAVIGATE_HOME',
+              message: 'Đang về trang chủ...'
+            };
+          }
+          
+          // Authentication
+          if (command.includes('đăng nhập') || command.includes('login')) {
+            return {
+              action: 'LOGIN',
+              message: 'Đang chuyển đến trang đăng nhập...'
+            };
+          }
+          
+          if (command.includes('đăng xuất') || command.includes('logout') || command.includes('thoát')) {
+            return {
+              action: 'LOGOUT',
+              message: 'Đang đăng xuất...'
+            };
+          }
+          
+          // Profile management
+          if (command.includes('thông tin cá nhân') || command.includes('profile') || command.includes('tài khoản')) {
+            return {
+              action: 'VIEW_PROFILE',
+              message: 'Đang mở trang thông tin cá nhân...'
+            };
+          }
+          
+          if (command.includes('đổi mật khẩu') || command.includes('change password') || command.includes('mật khẩu')) {
+            return {
+              action: 'CHANGE_PASSWORD',
+              message: 'Đang mở trang đổi mật khẩu...'
+            };
+          }
+          
+          // Add to cart (requires product context)
+          if (command.includes('thêm vào giỏ') || command.includes('add to cart') || command.includes('mua ngay')) {
+            return {
+              action: 'ADD_TO_CART',
+              message: 'Vui lòng chỉ định sản phẩm bạn muốn thêm vào giỏ hàng.'
+            };
+          }
+          
+          // Delete from cart
+          if (command.includes('xóa khỏi giỏ') || command.includes('remove from cart') || command.includes('bỏ sản phẩm')) {
+            return {
+              action: 'DELETE_CART_ITEM',
+              message: 'Vui lòng chỉ định sản phẩm bạn muốn xóa khỏi giỏ hàng.'
+            };
+          }
+          
+          return {
+            action: 'UNKNOWN',
+            message: 'Xin lỗi, tôi không hiểu lệnh này. Các lệnh có thể: "tìm sản phẩm", "xem giỏ hàng", "thanh toán", "đăng nhập", "đăng xuất", "về trang chủ"'
+          };
+        }
+        
+        // Execute voice action - Updated to use actual controllers
+        function executeVoiceAction(response) {
+          console.log('⚡ Executing action:', response);
+          
+          switch (response.action) {
+            case 'SEARCH_PRODUCT':
+              if (response.keyword) {
+                // Use HomeController /Search endpoint
+                window.location.href = `/Search?key=${encodeURIComponent(response.keyword)}`;
+              }
+              break;
+              
+            case 'VIEW_CART':
+              // Use CartController /Cart endpoint
+              window.location.href = '/Cart';
+              break;
+              
+            case 'CHECKOUT':
+              // Use CartController /Cart/Checkout endpoint
+              window.location.href = '/Cart/Checkout';
+              break;
+              
+            case 'NAVIGATE_HOME':
+              // Use HomeController / endpoint
+              window.location.href = '/';
+              break;
+              
+            case 'VIEW_PRODUCT_DETAILS':
+              if (response.productId) {
+                // Use HomeController /Details/{id} endpoint
+                window.location.href = `/Details/${response.productId}`;
+              }
+              break;
+              
+            case 'LOGIN':
+              // Use AuthController /Auth endpoint
+              window.location.href = '/Auth';
+              break;
+              
+            case 'LOGOUT':
+              // Use AuthController /Auth/Logout endpoint
+              window.location.href = '/Auth/Logout';
+              break;
+              
+            case 'VIEW_PROFILE':
+              // Use AuthController /Auth/Update endpoint
+              window.location.href = '/Auth/Update';
+              break;
+              
+            case 'CHANGE_PASSWORD':
+              // Use AuthController /Auth/ChangePassword endpoint
+              window.location.href = '/Auth/ChangePassword';
+              break;
+              
+            case 'ADD_TO_CART':
+              if (response.productId) {
+                // Show add to cart form or redirect to product details
+                window.location.href = `/Details/${response.productId}`;
+              }
+              break;
+              
+            case 'DELETE_CART_ITEM':
+              if (response.cartItemId) {
+                // Use CartController /Cart/DeleteCart endpoint
+                window.location.href = `/Cart/DeleteCart?id=${response.cartItemId}`;
+              }
+              break;
+              
+            default:
+              console.log('No action to execute for:', response.action);
+              addBotMessage('Xin lỗi, tôi chưa thể thực hiện hành động này.');
+          }
+        }
+
+        // Helper Functions
+        function addUserMessage(message) {
+          const messageHtml = `
+            <div class="message user-message">
+              <div class="message-text">${message}</div>
+            </div>
+          `;
+          $chatBody.append(messageHtml);
+          scrollToBottom();
+        }
+
+        function addBotMessage(message) {
+          const messageHtml = `
+            <div class="message bot-message">
+              <img class="bot-avatar" src="~/img/robotic.png" alt="Bot Avatar">
+              <div class="message-text">${message}</div>
+            </div>
+          `;
+          $chatBody.append(messageHtml);
+          scrollToBottom();
+        }
+
+        function addVoiceStatusMessage(message, type = 'info') {
+          removeVoiceStatusMessages(); // Remove existing status messages
+          
+          const statusHtml = `<div class="voice-status-message ${type}">${message}</div>`;
+          $chatBody.append(statusHtml);
+          scrollToBottom();
+        }
+
+        function removeVoiceStatusMessages() {
+          $chatBody.find('.voice-status-message').remove();
+        }
+
+        function scrollToBottom() {
+          $chatBody[0].scrollTop = $chatBody[0].scrollHeight;
+        }
+
+        // Keyboard shortcut: Ctrl + Space to activate voice
+        $(document).on('keydown', function(e) {
+          if (e.ctrlKey && e.code === 'Space') {
+            e.preventDefault();
+            // Only activate if chatbot is open
+            if ($('body').hasClass('show-chatbot')) {
+              $voiceBtn.click();
+            }
+          }
+        });
+
+        console.log('Voice Agent integrated with chatbot successfully');
+        
+        // Force show voice button for ALL users
+        $voiceBtn.show().css({
+          'display': 'flex !important',
+          'visibility': 'visible !important',
+          'opacity': '1 !important'
+        });
+        
+        console.log('🎤 Voice Agent: Available for everyone - no login required!');
+        
+        // Enhanced Header JavaScript
+        initializeEnhancedHeader();
+        
+        function initializeEnhancedHeader() {
+          const header = document.getElementById('header');
+          const searchInput = document.querySelector('.search-form .form-control');
+          let lastScrollTop = 0;
+          let isHeaderSticky = false;
+          
+          // Sticky Header on Scroll
+          function handleScroll() {
+            const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+            
+            if (scrollTop > 100 && !isHeaderSticky) {
+              header.classList.add('header-sticky');
+              isHeaderSticky = true;
+              
+              // Add smooth transition for body padding to prevent jump
+              document.body.style.paddingTop = header.offsetHeight + 'px';
+              document.body.style.transition = 'padding-top 0.3s ease';
+            } else if (scrollTop <= 100 && isHeaderSticky) {
+              header.classList.remove('header-sticky');
+              isHeaderSticky = false;
+              
+              // Remove body padding
+              setTimeout(() => {
+                document.body.style.paddingTop = '0';
+              }, 100);
+            }
+            
+            lastScrollTop = scrollTop;
+          }
+          
+          // Throttled scroll event
+          let ticking = false;
+          window.addEventListener('scroll', () => {
+            if (!ticking) {
+              requestAnimationFrame(() => {
+                handleScroll();
+                ticking = false;
+              });
+              ticking = true;
+            }
+          });
+          
+          // Enhanced Search Input Effects
+          if (searchInput) {
+            searchInput.addEventListener('focus', function() {
+              this.parentElement.style.transform = 'scale(1.02)';
+              this.parentElement.style.boxShadow = '0 12px 40px rgba(102, 126, 234, 0.2)';
+            });
+            
+            searchInput.addEventListener('blur', function() {
+              this.parentElement.style.transform = 'scale(1)';
+              this.parentElement.style.boxShadow = '0 4px 20px rgba(0, 0, 0, 0.1)';
+            });
+            
+            // Search suggestions (placeholder for future enhancement)
+            searchInput.addEventListener('input', function() {
+              const query = this.value.trim();
+              if (query.length > 2) {
+                // TODO: Implement search suggestions
+                console.log('Search query:', query);
+              }
+            });
+          }
+          
+          // Header Action Buttons Animation
+          const actionButtons = document.querySelectorAll('.header-action-btn');
+          actionButtons.forEach(btn => {
+            btn.addEventListener('mouseenter', function() {
+              this.style.transform = 'translateY(-3px) scale(1.1) rotate(5deg)';
+            });
+            
+            btn.addEventListener('mouseleave', function() {
+              this.style.transform = 'translateY(0) scale(1) rotate(0deg)';
+            });
+            
+            // Click ripple effect
+            btn.addEventListener('click', function(e) {
+              const ripple = document.createElement('span');
+              const rect = this.getBoundingClientRect();
+              const size = Math.max(rect.width, rect.height);
+              const x = e.clientX - rect.left - size / 2;
+              const y = e.clientY - rect.top - size / 2;
+              
+              ripple.style.cssText = `
+                position: absolute;
+                width: ${size}px;
+                height: ${size}px;
+                left: ${x}px;
+                top: ${y}px;
+                background: rgba(255, 255, 255, 0.3);
+                border-radius: 50%;
+                transform: scale(0);
+                animation: ripple 0.6s linear;
+                pointer-events: none;
+              `;
+              
+              this.appendChild(ripple);
+              
+              setTimeout(() => {
+                ripple.remove();
+              }, 600);
+            });
+          });
+          
+          // Navigation Menu Enhancements
+          const navItems = document.querySelectorAll('.navmenu ul li a');
+          navItems.forEach(item => {
+            item.addEventListener('mouseenter', function() {
+              // Add subtle glow effect
+              this.style.textShadow = '0 0 10px rgba(102, 126, 234, 0.3)';
+            });
+            
+            item.addEventListener('mouseleave', function() {
+              this.style.textShadow = 'none';
+            });
+          });
+          
+          // Logo Animation
+          const logo = document.querySelector('.logo');
+          if (logo) {
+            logo.addEventListener('click', function(e) {
+              e.preventDefault();
+              
+              // Animate logo
+              this.style.transform = 'scale(0.95) rotate(-5deg)';
+              setTimeout(() => {
+                this.style.transform = 'scale(1) rotate(0deg)';
+                // Navigate to home
+                window.location.href = '/';
+              }, 150);
+            });
+          }
+          
+          // Mobile Menu Toggle Enhancement
+          const mobileToggle = document.querySelector('.mobile-nav-toggle');
+          if (mobileToggle) {
+            mobileToggle.addEventListener('click', function() {
+              this.style.transform = 'scale(0.9) rotate(90deg)';
+              setTimeout(() => {
+                this.style.transform = 'scale(1) rotate(0deg)';
+              }, 200);
+            });
+          }
+          
+          // Add CSS for ripple animation
+          const style = document.createElement('style');
+          style.textContent = \`
+            @@keyframes ripple {
+              to {
+                transform: scale(4);
+                opacity: 0;
+              }
+            }
+            
+            .header-action-btn {
+              position: relative;
+              overflow: hidden;
+            }
+            
+            /* Smooth transitions for all interactive elements */
+            .header-action-btn,
+            .navmenu ul li a,
+            .logo,
+            .search-form .input-group {
+              transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+          \`;
+          document.head.appendChild(style);
+          
+          console.log('✨ Enhanced header initialized with animations and interactions');
+        }
+        
+        // Initialize Hero Slider
+        initializeHeroSlider();
+        
+        function initializeHeroSlider() {
+          // Initialize Swiper for Hero Slider
+          const heroSwiper = new Swiper('.hero-swiper', {
+            loop: true,
+            autoplay: {
+              delay: 5000,
+              disableOnInteraction: false,
+            },
+            effect: 'fade',
+            fadeEffect: {
+              crossFade: true
+            },
+            speed: 1000,
+            pagination: {
+              el: '.hero-pagination',
+              clickable: true,
+              dynamicBullets: true,
+            },
+            navigation: {
+              nextEl: '.swiper-button-next',
+              prevEl: '.swiper-button-prev',
+            },
+            on: {
+              slideChange: function() {
+                // Add animation classes when slide changes
+                const activeSlide = this.slides[this.activeIndex];
+                const content = activeSlide.querySelector('.hero-content');
+                if (content) {
+                  content.style.opacity = '0';
+                  content.style.transform = 'translateY(50px)';
+                  
+                  setTimeout(() => {
+                    content.style.transition = 'all 0.8s ease';
+                    content.style.opacity = '1';
+                    content.style.transform = 'translateY(0)';
+                  }, 300);
+                }
+              }
+            }
+          });
+          
+          // Countdown Timer for Flash Sale
+          function startCountdown() {
+            const countdownElements = {
+              hours: document.getElementById('hours'),
+              minutes: document.getElementById('minutes'),
+              seconds: document.getElementById('seconds')
+            };
+            
+            // Set target time (24 hours from now)
+            const targetTime = new Date().getTime() + (24 * 60 * 60 * 1000);
+            
+            function updateCountdown() {
+              const now = new Date().getTime();
+              const distance = targetTime - now;
+              
+              if (distance > 0) {
+                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+                
+                if (countdownElements.hours) countdownElements.hours.textContent = hours.toString().padStart(2, '0');
+                if (countdownElements.minutes) countdownElements.minutes.textContent = minutes.toString().padStart(2, '0');
+                if (countdownElements.seconds) countdownElements.seconds.textContent = seconds.toString().padStart(2, '0');
+              }
+            }
+            
+            // Update immediately and then every second
+            updateCountdown();
+            setInterval(updateCountdown, 1000);
+          }
+          
+          // Start countdown
+          startCountdown();
+          
+          // Smooth scroll for hero buttons
+          document.querySelectorAll('.btn-hero-primary, .btn-hero-secondary').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+              const href = this.getAttribute('href');
+              if (href && href.startsWith('#')) {
+                e.preventDefault();
+                const target = document.querySelector(href);
+                if (target) {
+                  target.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                  });
+                }
+              }
+            });
+          });
+          
+          console.log('🎬 Hero Slider initialized with animations and countdown');
+        }
+        
+        // Initialize Flash Sale Slider
+        initializeFlashSaleSlider();
+        
+        function initializeFlashSaleSlider() {
+          // Load Flash Sale Products from API
+          loadFlashSaleProducts();
+          
+          // Initialize Swiper for Flash Sale (will be called after products are loaded)
+          function initSwiper() {
+            const flashSaleSwiper = new Swiper('.flash-sale-slider', {
+              slidesPerView: 1,
+              spaceBetween: 30,
+              loop: true,
+              autoplay: {
+                delay: 3000,
+                disableOnInteraction: false,
+              },
+              navigation: {
+                nextEl: '.flash-nav-next',
+                prevEl: '.flash-nav-prev',
+              },
+              breakpoints: {
+                576: {
+                  slidesPerView: 2,
+                  spaceBetween: 20,
+                },
+                768: {
+                  slidesPerView: 3,
+                  spaceBetween: 25,
+                },
+                992: {
+                  slidesPerView: 4,
+                  spaceBetween: 30,
+                },
+                1200: {
+                  slidesPerView: 5,
+                  spaceBetween: 30,
+                }
+              }
+            });
+            return flashSaleSwiper;
+          }
+          
+          // Load Flash Sale Products
+          async function loadFlashSaleProducts() {
+            try {
+              console.log('🔄 Loading Flash Sale products (About page)...');
+              const response = await fetch('/api/GetFlashSaleProducts');
+              const products = await response.json();
+              
+              console.log('📦 Flash Sale API response (About):', products);
+              console.log('📊 Number of products (About):', products ? products.length : 0);
+              
+              if (products && products.length > 0) {
+                // Take first 8 products for flash sale
+                const flashSaleProducts = products.slice(0, 8);
+                const container = document.getElementById('flash-sale-products');
+                
+                container.innerHTML = flashSaleProducts.map((product, index) => {
+                  const discounts = [50, 40, 60, 35, 45, 30, 55, 25];
+                  const discount = discounts[index % discounts.length];
+                  // Handle both PascalCase and camelCase
+                  const originalPrice = product.GiaBan || product.giaBan || 500000;
+                  const salePrice = Math.round(originalPrice * (100 - discount) / 100);
+                  const soldPercentage = Math.floor(Math.random() * 80) + 20; // 20-99%
+                  
+                  // Use product image or fallback - handle both cases
+                  const productId = product.Id || product.id || 0;
+                  const imageUrl = product.UrlhinhAnhChinh || product.urlhinhAnhChinh || \`/data/images/\${productId}.jpg\` || 'assets/img/product/product-1.webp';
+                  const productName = product.TenHangHoa_vi || product.tenHangHoa_vi || product.TenHangHoa || product.tenHangHoa || 'Sản phẩm thời trang';
+                  
+                  return \`
+                    <div class="swiper-slide">
+                      <div class="flash-product-card" data-product-id="\${product.Id}">
+                        <div class="product-image-wrapper">
+                          <img src="\${imageUrl}" alt="\${productName}" class="product-image" 
+                               onerror="this.src='assets/img/product/product-\${(index % 6) + 1}.webp'">
+                          <div class="discount-badge">-\${discount}%</div>
+                          <div class="product-overlay">
+                            <button class="btn btn-add-cart" onclick="addToFlashCart(\${product.Id})">
+                              <i class="bi bi-cart-plus"></i>
+                            </button>
+                            <button class="btn btn-wishlist">
+                              <i class="bi bi-heart"></i>
+                            </button>
+                          </div>
+                        </div>
+                        <div class="product-info">
+                          <h5 class="product-name">\${productName}</h5>
+                          <div class="product-rating">
+                            <div class="stars">
+                              \${generateStars(4 + Math.random())}
+                            </div>
+                            <span class="rating-count">(\${Math.floor(Math.random() * 200) + 50})</span>
+                          </div>
+                          <div class="price-section">
+                            <span class="original-price">\${formatPrice(originalPrice)}</span>
+                            <span class="sale-price">\${formatPrice(salePrice)}</span>
+                          </div>
+                          <div class="progress-bar">
+                            <div class="progress-fill" style="width: \${soldPercentage}%"></div>
+                          </div>
+                          <span class="sold-count">Đã bán: \${soldPercentage}/100</span>
+                        </div>
+                      </div>
+                    </div>
+                  \`;
+                }).join('');
+                
+                // Initialize Swiper after products are loaded
+                setTimeout(() => {
+                  initSwiper();
+                  console.log('🔥 Flash Sale products loaded and slider initialized');
+                }, 100);
+              } else {
+                // Fallback to static products if API fails
+                loadStaticFlashSaleProducts();
+              }
+            } catch (error) {
+              console.error('Error loading flash sale products:', error);
+              loadStaticFlashSaleProducts();
+            }
+          }
+          
+          // Fallback static products
+          function loadStaticFlashSaleProducts() {
+            const container = document.getElementById('flash-sale-products');
+            const staticProducts = [
+              { name: 'Áo sơ mi nam cao cấp', price: 500000, discount: 50, image: 'product-1.webp' },
+              { name: 'Váy nữ thời trang', price: 800000, discount: 40, image: 'product-2.webp' },
+              { name: 'Giày thể thao nam', price: 1200000, discount: 60, image: 'product-3.webp' },
+              { name: 'Túi xách nữ cao cấp', price: 900000, discount: 35, image: 'product-4.webp' },
+              { name: 'Áo khoác nam', price: 700000, discount: 45, image: 'product-6.webp' }
+            ];
+            
+            container.innerHTML = staticProducts.map((product, index) => {
+              const salePrice = Math.round(product.price * (100 - product.discount) / 100);
+              const soldPercentage = Math.floor(Math.random() * 80) + 20;
+              
+              return \`
+                <div class="swiper-slide">
+                  <div class="flash-product-card">
+                    <div class="product-image-wrapper">
+                      <img src="assets/img/product/\${product.image}" alt="\${product.name}" class="product-image">
+                      <div class="discount-badge">-\${product.discount}%</div>
+                      <div class="product-overlay">
+                        <button class="btn btn-add-cart">
+                          <i class="bi bi-cart-plus"></i>
+                        </button>
+                        <button class="btn btn-wishlist">
+                          <i class="bi bi-heart"></i>
+                        </button>
+                      </div>
+                    </div>
+                    <div class="product-info">
+                      <h5 class="product-name">\${product.name}</h5>
+                      <div class="product-rating">
+                        <div class="stars">
+                          \${generateStars(4 + Math.random())}
+                        </div>
+                        <span class="rating-count">(\${Math.floor(Math.random() * 200) + 50})</span>
+                      </div>
+                      <div class="price-section">
+                        <span class="original-price">\${formatPrice(product.price)}</span>
+                        <span class="sale-price">\${formatPrice(salePrice)}</span>
+                      </div>
+                      <div class="progress-bar">
+                        <div class="progress-fill" style="width: \${soldPercentage}%"></div>
+                      </div>
+                      <span class="sold-count">Đã bán: \${soldPercentage}/100</span>
+                    </div>
+                  </div>
+                </div>
+              \`;
+            }).join('');
+            
+            setTimeout(() => {
+              initSwiper();
+              console.log('🔥 Static Flash Sale products loaded');
+            }, 100);
+          }
+          
+          // Helper functions
+          function generateStars(rating) {
+            const fullStars = Math.floor(rating);
+            const hasHalfStar = rating % 1 >= 0.5;
+            let stars = '';
+            
+            for (let i = 0; i < fullStars; i++) {
+              stars += '<i class="bi bi-star-fill"></i>';
+            }
+            if (hasHalfStar) {
+              stars += '<i class="bi bi-star-half"></i>';
+            }
+            const emptyStars = 5 - fullStars - (hasHalfStar ? 1 : 0);
+            for (let i = 0; i < emptyStars; i++) {
+              stars += '<i class="bi bi-star"></i>';
+            }
+            return stars;
+          }
+          
+          function formatPrice(price) {
+            return new Intl.NumberFormat('vi-VN').format(price) + 'đ';
+          }
+          
+          // Flash Sale Countdown
+          function startFlashCountdown() {
+            const flashCountdownElements = {
+              hours: document.getElementById('flash-hours'),
+              minutes: document.getElementById('flash-minutes'),
+              seconds: document.getElementById('flash-seconds')
+            };
+            
+            // Set target time (12 hours from now for flash sale)
+            const flashTargetTime = new Date().getTime() + (12 * 60 * 60 * 1000);
+            
+            function updateFlashCountdown() {
+              const now = new Date().getTime();
+              const distance = flashTargetTime - now;
+              
+              if (distance > 0) {
+                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+                
+                if (flashCountdownElements.hours) flashCountdownElements.hours.textContent = hours.toString().padStart(2, '0');
+                if (flashCountdownElements.minutes) flashCountdownElements.minutes.textContent = minutes.toString().padStart(2, '0');
+                if (flashCountdownElements.seconds) flashCountdownElements.seconds.textContent = seconds.toString().padStart(2, '0');
+              }
+            }
+            
+            // Update immediately and then every second
+            updateFlashCountdown();
+            setInterval(updateFlashCountdown, 1000);
+          }
+          
+          // Start flash countdown
+          startFlashCountdown();
+          
+          // Add to cart functionality for flash sale products
+          document.querySelectorAll('.flash-product-card .btn-add-cart').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+              e.preventDefault();
+              
+              // Add animation
+              this.style.transform = 'scale(0.9)';
+              this.innerHTML = '<i class="bi bi-check"></i>';
+              this.style.background = '#28a745';
+              
+              setTimeout(() => {
+                this.style.transform = 'scale(1)';
+                this.innerHTML = '<i class="bi bi-cart-plus"></i>';
+                this.style.background = '';
+              }, 1000);
+              
+              // Show notification (you can customize this)
+              console.log('Added to cart!');
+            });
+          });
+          
+          // Wishlist functionality
+          document.querySelectorAll('.flash-product-card .btn-wishlist').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+              e.preventDefault();
+              
+              const icon = this.querySelector('i');
+              if (icon.classList.contains('bi-heart')) {
+                icon.classList.remove('bi-heart');
+                icon.classList.add('bi-heart-fill');
+                this.style.background = '#dc3545';
+                this.style.color = 'white';
+              } else {
+                icon.classList.remove('bi-heart-fill');
+                icon.classList.add('bi-heart');
+                this.style.background = '';
+                this.style.color = '';
+              }
+            });
+          });
+          
+          console.log('🔥 Flash Sale Slider initialized with countdown and interactions');
+        }
+        
+        // Global function for Flash Sale add to cart
+        window.addToFlashCart = function(productId) {
+          console.log('Adding product to cart:', productId);
+          
+          // Find the button that was clicked
+          const button = event.target.closest('.btn-add-cart');
+          if (button) {
+            // Add animation
+            button.style.transform = 'scale(0.9)';
+            button.innerHTML = '<i class="bi bi-check"></i>';
+            button.style.background = '#28a745';
+            
+            setTimeout(() => {
+              button.style.transform = 'scale(1)';
+              button.innerHTML = '<i class="bi bi-cart-plus"></i>';
+              button.style.background = '';
+            }, 1000);
+            
+            // Here you can add actual cart functionality
+            // For now, just show a notification
+            showNotification('Đã thêm sản phẩm vào giỏ hàng!', 'success');
+          }
+        };
+        
+        // Simple notification function
+        function showNotification(message, type = 'info') {
+          const notification = document.createElement('div');
+          notification.className = \`notification notification-\${type}\`;
+          notification.textContent = message;
+          notification.style.cssText = \`
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: \${type === 'success' ? '#28a745' : '#667eea'};
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            z-index: 10000;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+          \`;
+          
+          document.body.appendChild(notification);
+          
+          setTimeout(() => {
+            notification.style.transform = 'translateX(0)';
+          }, 100);
+          
+          setTimeout(() => {
+            notification.style.transform = 'translateX(100%)';
+            setTimeout(() => {
+              document.body.removeChild(notification);
+            }, 300);
+          }, 3000);
+        }
+        
+        
+        function testSpeechRecognition() {
+          if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+            console.error('Speech Recognition not supported');
+            return;
+          }
+          
+          const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+          const recognition = new SpeechRecognition();
+          
+          recognition.continuous = false;
+          recognition.interimResults = true;
+          recognition.lang = 'vi-VN';
+          
+          recognition.onstart = () => {
+            console.log('Direct Speech Recognition: Started');
+            addVoiceStatusMessage('🔴 TEST: Đang nghe...');
+          };
+          
+          recognition.onresult = (event) => {
+            console.log('Direct Speech Recognition: Got results', event.results);
+            const results = Array.from(event.results);
+            const finalResult = results.find(result => result.isFinal);
+            
+            if (finalResult) {
+              const transcript = finalResult[0].transcript;
+              console.log('Direct Speech Recognition: Final result:', transcript);
+              addUserMessage('🔴 TEST: ' + transcript);
+            } else {
+              const interimTranscript = results
+                .filter(result => !result.isFinal)
+                .map(result => result[0].transcript)
+                .join('');
+              console.log('Direct Speech Recognition: Interim result:', interimTranscript);
+              addVoiceStatusMessage('🔴 TEST: Đang nghe: "' + interimTranscript + '"');
+            }
+          };
+          
+          recognition.onerror = (event) => {
+            console.error('Direct Speech Recognition: Error:', event.error);
+            addVoiceStatusMessage('🔴 TEST: Lỗi - ' + event.error, 'error');
+          };
+          
+          recognition.onend = () => {
+            console.log('Direct Speech Recognition: Ended');
+          };
+          
+          recognition.start();
+        }
+        
+      }, 1000); // Wait 1 second for DOM to be fully ready
+      
+      // Additional check after 2 seconds
+      setTimeout(function() {
+        const $btn = $('#voice-agent-btn');
+        console.log('Voice button check after 2s:', {
+          exists: $btn.length > 0,
+          visible: $btn.is(':visible'),
+          display: $btn.css('display'),
+          position: $btn.position()
+        });
+        
+        if ($btn.length > 0 && !$btn.is(':visible')) {
+          console.log('Force showing voice button...');
+          $btn.show().css('display', 'flex');
+        }
+      }, 2000);
+    });
+  </script>
+
+  <!-- Voice Agent Chatbot CSS -->
+  <link rel="stylesheet" href="~/css/voice-chatbot.css" type="text/css">
+
+</body>
+
+</html>

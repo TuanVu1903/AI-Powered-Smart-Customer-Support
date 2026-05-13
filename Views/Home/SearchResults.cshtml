@@ -1,0 +1,1553 @@
+@using WebApp.Models
+@{
+    var products = ViewBag.Results as List<HangHoa>; // Chuyển đổi ViewBag.Results thành danh sách sản phẩm
+}
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>NTV Store - Thời trang cho cuộc sống hiện đại</title>
+    <meta name="description" content="Cửa hàng thời trang NTV - Nơi bạn tìm thấy phong cách của riêng mình">
+    <meta name="keywords" content="thời trang, quần áo, phụ kiện, thời trang nam, thời trang nữ">
+    <!-- Favicons -->
+    <link href="/assets/img/favicon.png" rel="icon">
+    <link href="/assets/img/apple-touch-icon.png" rel="apple-touch-icon">
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com" rel="preconnect">
+    <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Nunito:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"
+        rel="stylesheet">
+    <!-- Vendor CSS Files -->
+    <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+    <link href="/assets/vendor/swiper/swiper-bundle.min.css" rel="stylesheet">
+    <link href="/assets/vendor/aos/aos.css" rel="stylesheet">
+    <link href="/assets/vendor/glightbox/css/glightbox.min.css" rel="stylesheet">
+    <link href="/assets/vendor/drift-zoom/drift-basic.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/bot.css" />
+    <!-- Main CSS File -->
+    <link href="/assets/css/main.css" rel="stylesheet">
+    <style>
+        /* Fix header overlap nếu header là fixed hoặc cao */
+        main.main {
+            padding-top: 12px;
+            /* hoặc thử 100px tùy chiều cao header */
+        }
+
+        /* Đảm bảo nút Add to Cart không bị che và cách đều */
+        .product-details .product-info .product-actions {
+            margin-top: 20px;
+            position: relative;
+            z-index: 10;
+            display: flex;
+            gap: 10px;
+        }
+
+        /* Đảm bảo container thông tin sản phẩm căn chỉnh tốt */
+        .product-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Nút Add to Cart vẫn giữ style đẹp */
+        .add-to-cart-btn {
+            flex: 1;
+            background-color: var(--accent-color, #0d6efd);
+            border-color: var(--accent-color, #0d6efd);
+            color: var(--contrast-color, #fff);
+            font-weight: 600;
+            padding: 0.8rem 1.2rem;
+            font-size: 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .add-to-cart-btn:hover {
+            background-color: color-mix(in srgb, var(--accent-color, #0d6efd), #000 10%);
+            border-color: color-mix(in srgb, var(--accent-color, #0d6efd), #000 10%);
+        }
+
+        /* Cập nhật style cho header và navigation */
+        .top-bar {
+            background: #f5f5f5;
+            padding: 8px 0;
+            font-size: 14px;
+        }
+
+        .top-bar a {
+            color: #333;
+            text-decoration: none;
+        }
+
+        .add-to-cart-btn {
+            font-size: 1rem;
+            color: rgb(255, 255, 255);
+        }
+
+        .top-bar a:hover {
+            color: var(--primary-color);
+        }
+
+        .header-nav {
+            background-color: #f8f9fa;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .navmenu ul {
+            display: flex;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .navmenu ul li {
+            position: relative;
+        }
+
+        .navmenu ul li a {
+            display: block;
+            padding: 15px 20px;
+            color: #333;
+            font-weight: 500;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .navmenu ul li a:hover,
+        .navmenu ul li a.active {
+            color: var(--primary-color);
+        }
+
+        /* Style cho các sản phẩm */
+        .product-item {
+            margin-bottom: 30px;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #fff;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.08);
+            position: relative;
+        }
+
+        .product-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .product-card {
+            padding-bottom: 15px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-image {
+            position: relative;
+            overflow: hidden;
+            padding-top: 100%;
+            /* Tỷ lệ khung hình 1:1 */
+        }
+
+        .product-image img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: all 0.5s ease;
+        }
+
+        .product-image .hover-image {
+            opacity: 0;
+        }
+
+        .product-item:hover .product-image .default-image {
+            opacity: 0;
+        }
+
+        .product-item:hover .product-image .hover-image {
+            opacity: 1;
+        }
+
+        .product-image .badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            z-index: 1;
+            background-color: #0d6efd;
+            color: white;
+            font-size: 0.8rem;
+            padding: 0.4rem 0.8rem;
+            border-radius: 3px;
+            font-weight: 600;
+        }
+
+        .product-info {
+            padding: 15px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-title {
+            font-size: 1rem;
+            margin-bottom: 10px;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .product-title a {
+            color: #333;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .product-title a:hover {
+            color: #0d6efd;
+        }
+
+        .product-price {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #0d6efd;
+        }
+
+        .product-rating {
+            display: flex;
+            align-items: center;
+            margin-top: auto;
+        }
+
+        .product-rating .bi-star-fill {
+            color: #ffc107;
+            font-size: 0.9rem;
+            margin-right: 2px;
+        }
+
+        .product-rating span {
+            color: #6c757d;
+            font-size: 0.8rem;
+            margin-left: 5px;
+            opacity: 0.8;
+        }
+
+        .product-overlay {
+            position: absolute;
+            bottom: -60px;
+            left: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: bottom 0.3s ease;
+        }
+
+        .product-item:hover .product-overlay {
+            bottom: 0;
+        }
+
+        .btn-cart {
+            background: #0d6efd;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .btn-cart:hover {
+            background: #0b5ed7;
+            color: white;
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .action-btn {
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f8f9fa;
+            border-radius: 50%;
+            color: #333;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn:hover {
+            background: #0d6efd;
+            color: white;
+        }
+
+        /* Style cho form tìm kiếm */
+        .search-form .input-group-append .btn {
+            border-top-left-radius: 0;
+            border-bottom-left-radius: 0;
+        }
+
+        .search-form .btn-outline-light {
+            color: #333;
+            border-color: #ced4da;
+            border-left: none;
+        }
+
+        .search-form .btn-outline-light:first-child {
+            border-right: none;
+        }
+
+        .search-form .btn-outline-light:hover {
+            background-color: #f8f9fa;
+            color: var(--primary-color);
+        }
+
+        /* Hero section */
+        .hero {
+            padding: 0rem 0 4rem;
+            background: linear-gradient(120deg, #f8f9fa 0%, #e9ecef 100%);
+            overflow: hidden;
+        }
+
+        .hero .promo-badge {
+            display: inline-block;
+            background: rgba(13, 110, 253, 0.1);
+            color: #0d6efd;
+            font-weight: 500;
+            font-size: 0.9rem;
+            padding: 0.5rem 1rem;
+            border-radius: 30px;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 1.5rem;
+            color: #212529;
+        }
+
+        .hero h1 span {
+            color: #0d6efd;
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            color: #6c757d;
+            margin-bottom: 2rem;
+            max-width: 90%;
+        }
+
+        .hero-cta {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .btn-shop,
+        .btn-collection {
+            padding: 0.8rem 1.5rem;
+            font-weight: 600;
+            border-radius: 5px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .btn-shop {
+            background: #0d6efd;
+            color: white;
+        }
+
+        .btn-shop:hover {
+            background: #0b5ed7;
+            color: white;
+        }
+
+        .btn-collection {
+            background: transparent;
+            color: #212529;
+            border: 1px solid #dee2e6;
+        }
+
+        .btn-collection:hover {
+            background: #f8f9fa;
+            color: #0d6efd;
+            border-color: #0d6efd;
+        }
+
+        .hero-features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+
+        .feature-item i {
+            color: #0d6efd;
+            font-size: 1.2rem;
+        }
+
+        .hero-image {
+            position: relative;
+            padding-top: 2rem;
+        }
+
+        .hero-image .main-product {
+            width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .floating-product {
+            position: absolute;
+            display: flex;
+            align-items: center;
+            background: white;
+            padding: 10px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            gap: 10px;
+            max-width: 200px;
+        }
+
+        .floating-product img {
+            width: 50px;
+            height: 50px;
+            border-radius: 5px;
+            object-fit: cover;
+        }
+
+        .floating-product .product-info {
+            padding: 0;
+        }
+
+        .floating-product h4 {
+            font-size: 0.9rem;
+            margin: 0 0 3px 0;
+            font-weight: 600;
+        }
+
+        .floating-product .price {
+            font-size: 0.8rem;
+            color: #0d6efd;
+            font-weight: 700;
+        }
+
+        .product-1 {
+            top: 20%;
+            left: -50px;
+        }
+
+        .product-2 {
+            bottom: 15%;
+            right: -30px;
+        }
+
+        .discount-badge {
+            width: 80px;
+            height: 80px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #0d6efd;
+            color: white;
+            border-radius: 50%;
+            top: 10%;
+            right: 10%;
+            box-shadow: 0 5px 15px rgba(13, 110, 253, 0.3);
+            animation: pulse 2s infinite;
+        }
+
+        .discount-badge .percent {
+            font-size: 1.5rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .discount-badge .text {
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .hero-cta {
+            justify-content: center;
+        }
+
+        .hero-features {
+            justify-content: center;
+        }
+
+        .hero-image {
+            margin-top: 3rem;
+        }
+
+        .discount-badge {
+            width: 70px;
+            height: 70px;
+        }
+
+        /* Fix layout overlapping for product list */
+        .product-list {
+            position: relative;
+            z-index: 1;
+            background: #fff;
+        }
+
+        .isotope-container {
+            overflow: visible !important;
+        }
+
+        .product-item,
+        .product-card {
+            z-index: 2;
+            position: relative;
+        }
+        }
+    </style>
+</head>
+
+<body class="index-page">
+    <header id="header" class="header position-relative">
+        <!-- Main Header -->
+        <div class="main-header">
+            <div class="container-fluid container-xl">
+                <div class="d-flex py-3 align-items-center justify-content-between">
+                    <!-- Logo -->
+                    <a href="/" class="logo d-flex align-items-center">
+                        <!-- Uncomment the line below if you also wish to use an image logo -->
+                        <!-- <img src="assets/img/logo.webp" alt=""> -->
+                        <h1 class="sitename">NTV Store</h1>
+                    </a>
+                    <!-- Search -->
+                    <form action="/Search" method="get" class="search-form desktop-search-form">
+                        <div class="input-group">
+                            <input type="text" name="key" class="form-control" placeholder="Tìm kiếm sản phẩm"
+                                value="@ViewBag.SearchKey">
+                            <div class="input-group-append d-flex">
+                                <button type="button" class="btn btn-outline-light" data-bs-toggle="modal"
+                                    data-bs-target="#imageSearchModal">
+                                    <i class="bi bi-camera"></i>
+                                </button>
+                                <button class="btn" type="submit">
+                                    <i class="bi bi-search"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                    <!-- Actions -->
+                    <div class="header-actions d-flex align-items-center justify-content-end">
+                        <!-- Account -->
+                        <div class="dropdown account-dropdown">
+                            <button class="header-action-btn" type="button" data-bs-toggle="dropdown"
+                                aria-expanded="false">
+                                @if (ViewBag.KH != null && !string.IsNullOrEmpty(ViewBag.Avatar))
+                                {
+                                    <img src="/img/Avatar/@ViewBag.Avatar" alt="Avatar" class="rounded-circle"
+                                        style="width:24px; height:24px; object-fit:cover; margin-right:4px;" />
+                                    <span class="ms-1">@ViewBag.KH.TenKhachHang</span>
+                                }
+                                else if (ViewBag.KH != null)
+                                {
+                                    <span>@ViewBag.KH.TenKhachHang</span>
+                                }
+                                else
+                                {
+                                    <i class="bi bi-person"></i>
+                                }
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                @if (ViewBag.KH != null)
+                                {
+                                    <li class="dropdown-header">
+                                        <strong>@ViewBag.KH.TenKhachHang</strong>
+                                    </li>
+                                    <li>
+                                        <hr class="dropdown-divider" />
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" href="/Auth/Logout">
+                                            <i class="bi bi-box-arrow-right me-2"></i>Đăng xuất
+                                        </a>
+                                    </li>
+                                }
+                                else
+                                {
+                                    <li>
+                                        <a class="dropdown-item" href="/Auth">
+                                            <i class="bi bi-box-arrow-in-right me-2"></i>Đăng nhập
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" href="/Auth/Register">
+                                            <i class="bi bi-pencil-square me-2"></i>Đăng ký
+                                        </a>
+                                    </li>
+                                }
+                            </ul>
+                        </div>
+                        <!-- Mobile Search Toggle -->
+                        <button class="header-action-btn mobile-search-toggle d-xl-none" type="button"
+                            data-bs-toggle="collapse" data-bs-target="#mobileSearch" aria-expanded="false"
+                            aria-controls="mobileSearch">
+                            <i class="bi bi-search"></i>
+                        </button>
+                        <!-- Wishlist -->
+                        <a href="account.html" class="header-action-btn d-none d-md-block" title="Danh sách yêu thích">
+                            <i class="bi bi-heart"></i>
+                            <span class="badge">0</span>
+                        </a>
+                        <!-- Cart -->
+                        <a href="/Cart" class="header-action-btn" title="Giỏ hàng">
+                            <i class="bi bi-cart3"></i>
+                            <span class="badge" data-cart-count>0</span>
+                        </a>
+                        <!-- Mobile Navigation Toggle -->
+                        <i class="mobile-nav-toggle d-xl-none bi bi-list me-0"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Navigation -->
+        <div class="header-nav">
+            <div class="container-fluid container-xl">
+                <div class="position-relative">
+                    <nav id="navmenu" class="navmenu">
+                        <ul>
+                            <li><a href="/" class="active">Trang chủ</a></li>
+                            <li><a href="/About">Giới thiệu</a></li>
+                            <li><a href="category.html">Danh mục</a></li>
+                            <li><a href="product-details.html">Chi tiết sản phẩm</a></li>
+                            <li><a href="cart.html">Giỏ hàng</a></li>
+                            <li><a href="checkout.html">Thanh toán</a></li>
+                            <li class="dropdown"><a href="#"><span>Danh mục</span> <i
+                                        class="bi bi-chevron-down toggle-dropdown"></i></a>
+                                <ul>
+                                    <li><a href="#">Thời trang nam</a></li>
+                                    <li><a href="#">Thời trang nữ</a></li>
+                                    <li><a href="#">Phụ kiện</a></li>
+                                    <li><a href="#">Giày dép</a></li>
+                                </ul>
+                            </li>
+                            <li><a href="contact.html">Liên hệ</a></li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Search Form -->
+        <div class="collapse" id="mobileSearch">
+            <div class="container">
+                <form action="/Search" method="get" class="search-form">
+                    <div class="input-group">
+                        <input type="text" name="key" class="form-control" placeholder="Tìm kiếm sản phẩm"
+                            value="@ViewBag.SearchKey">
+                        <div class="input-group-append d-flex">
+                            <button class="btn" type="submit">
+                                <i class="bi bi-search"></i>
+                            </button>
+                            <button type="button" class="btn btn-outline-light" data-bs-toggle="modal"
+                                data-bs-target="#imageSearchModal">
+                                <i class="bi bi-camera"></i>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </header>
+    <main class="main">
+
+        <!-- Page Title -->
+        <div class="page-title light-background">
+            <div class="container d-lg-flex justify-content-between align-items-center">
+                <h1 class="mb-2 mb-lg-0">Kết quả tìm kiếm</h1>
+                <nav class="breadcrumbs">
+                    <ol>
+                        <li><a href="/">Trang chủ</a></li>
+                        <li class="current">Kết quả tìm kiếm</li>
+                    </ol>
+                </nav>
+            </div>
+        </div><!-- End Page Title -->
+
+        <div class="container">
+            <div class="row">
+
+                <div class="col-lg-4 sidebar">
+
+                    <div class="widgets-container">
+
+                        <!-- Product Categories Widget -->
+                        <div class="product-categories-widget widget-item">
+
+                            <h3 class="widget-title">Loại sản phẩm</h3>
+
+                            <ul class="category-tree list-unstyled mb-0">
+                                <!-- Clothing Category -->
+                                <li class="category-item">
+                                    <div class="d-flex justify-content-between align-items-center category-header collapsed"
+                                        data-bs-toggle="collapse" data-bs-target="#categories-1-clothing-subcategories"
+                                        aria-expanded="false" aria-controls="categories-1-clothing-subcategories">
+                                        <a href="javascript:void(0)" class="category-link">Clothing</a>
+                                        <span class="category-toggle">
+                                            <i class="bi bi-chevron-down"></i>
+                                            <i class="bi bi-chevron-up"></i>
+                                        </span>
+                                    </div>
+                                    <ul id="categories-1-clothing-subcategories"
+                                        class="subcategory-list list-unstyled collapse ps-3 mt-2">
+                                        <li><a href="#" class="subcategory-link">Men's Wear</a></li>
+                                        <li><a href="#" class="subcategory-link">Women's Wear</a></li>
+                                        <li><a href="#" class="subcategory-link">Kids' Clothing</a></li>
+                                        <li><a href="#" class="subcategory-link">Accessories</a></li>
+                                    </ul>
+                                </li>
+
+                                <!-- Electronics Category -->
+                                <li class="category-item">
+                                    <div class="d-flex justify-content-between align-items-center category-header collapsed"
+                                        data-bs-toggle="collapse"
+                                        data-bs-target="#categories-1-electronics-subcategories" aria-expanded="false"
+                                        aria-controls="categories-1-electronics-subcategories">
+                                        <a href="javascript:void(0)" class="category-link">Electronics</a>
+                                        <span class="category-toggle">
+                                            <i class="bi bi-chevron-down"></i>
+                                            <i class="bi bi-chevron-up"></i>
+                                        </span>
+                                    </div>
+                                    <ul id="categories-1-electronics-subcategories"
+                                        class="subcategory-list list-unstyled collapse ps-3 mt-2">
+                                        <li><a href="#" class="subcategory-link">Smartphones</a></li>
+                                        <li><a href="#" class="subcategory-link">Laptops</a></li>
+                                        <li><a href="#" class="subcategory-link">Tablets</a></li>
+                                        <li><a href="#" class="subcategory-link">Accessories</a></li>
+                                    </ul>
+                                </li>
+
+                                <!-- Home & Kitchen Category -->
+                                <li class="category-item">
+                                    <div class="d-flex justify-content-between align-items-center category-header collapsed"
+                                        data-bs-toggle="collapse" data-bs-target="#categories-1-home-subcategories"
+                                        aria-expanded="false" aria-controls="categories-1-home-subcategories">
+                                        <a href="javascript:void(0)" class="category-link">Home &amp; Kitchen</a>
+                                        <span class="category-toggle">
+                                            <i class="bi bi-chevron-down"></i>
+                                            <i class="bi bi-chevron-up"></i>
+                                        </span>
+                                    </div>
+                                    <ul id="categories-1-home-subcategories"
+                                        class="subcategory-list list-unstyled collapse ps-3 mt-2">
+                                        <li><a href="#" class="subcategory-link">Furniture</a></li>
+                                        <li><a href="#" class="subcategory-link">Kitchen Appliances</a></li>
+                                        <li><a href="#" class="subcategory-link">Home Decor</a></li>
+                                        <li><a href="#" class="subcategory-link">Bedding</a></li>
+                                    </ul>
+                                </li>
+
+                                <!-- Beauty & Personal Care Category -->
+                                <li class="category-item">
+                                    <div class="d-flex justify-content-between align-items-center category-header collapsed"
+                                        data-bs-toggle="collapse" data-bs-target="#categories-1-beauty-subcategories"
+                                        aria-expanded="false" aria-controls="categories-1-beauty-subcategories">
+                                        <a href="javascript:void(0)" class="category-link">Beauty &amp; Personal
+                                            Care</a>
+                                        <span class="category-toggle">
+                                            <i class="bi bi-chevron-down"></i>
+                                            <i class="bi bi-chevron-up"></i>
+                                        </span>
+                                    </div>
+                                    <ul id="categories-1-beauty-subcategories"
+                                        class="subcategory-list list-unstyled collapse ps-3 mt-2">
+                                        <li><a href="#" class="subcategory-link">Skincare</a></li>
+                                        <li><a href="#" class="subcategory-link">Makeup</a></li>
+                                        <li><a href="#" class="subcategory-link">Hair Care</a></li>
+                                        <li><a href="#" class="subcategory-link">Fragrances</a></li>
+                                    </ul>
+                                </li>
+
+                                <!-- Sports & Outdoors Category -->
+                                <li class="category-item">
+                                    <div class="d-flex justify-content-between align-items-center category-header collapsed"
+                                        data-bs-toggle="collapse" data-bs-target="#categories-1-sports-subcategories"
+                                        aria-expanded="false" aria-controls="categories-1-sports-subcategories">
+                                        <a href="javascript:void(0)" class="category-link">Sports &amp; Outdoors</a>
+                                        <span class="category-toggle">
+                                            <i class="bi bi-chevron-down"></i>
+                                            <i class="bi bi-chevron-up"></i>
+                                        </span>
+                                    </div>
+                                    <ul id="categories-1-sports-subcategories"
+                                        class="subcategory-list list-unstyled collapse ps-3 mt-2">
+                                        <li><a href="#" class="subcategory-link">Fitness Equipment</a></li>
+                                        <li><a href="#" class="subcategory-link">Outdoor Gear</a></li>
+                                        <li><a href="#" class="subcategory-link">Sports Apparel</a></li>
+                                        <li><a href="#" class="subcategory-link">Team Sports</a></li>
+                                    </ul>
+                                </li>
+
+                                <!-- Books Category (no subcategories) -->
+                                <li class="category-item">
+                                    <div class="d-flex justify-content-between align-items-center category-header">
+                                        <a href="#" class="category-link">Books</a>
+                                    </div>
+                                </li>
+
+                                <!-- Toys & Games Category -->
+                                <li class="category-item">
+                                    <div class="d-flex justify-content-between align-items-center category-header collapsed"
+                                        data-bs-toggle="collapse" data-bs-target="#categories-1-toys-subcategories"
+                                        aria-expanded="false" aria-controls="categories-1-toys-subcategories">
+                                        <a href="javascript:void(0)" class="category-link">Toys &amp; Games</a>
+                                        <span class="category-toggle">
+                                            <i class="bi bi-chevron-down"></i>
+                                            <i class="bi bi-chevron-up"></i>
+                                        </span>
+                                    </div>
+                                    <ul id="categories-1-toys-subcategories"
+                                        class="subcategory-list list-unstyled collapse ps-3 mt-2">
+                                        <li><a href="#" class="subcategory-link">Board Games</a></li>
+                                        <li><a href="#" class="subcategory-link">Puzzles</a></li>
+                                        <li><a href="#" class="subcategory-link">Action Figures</a></li>
+                                        <li><a href="#" class="subcategory-link">Educational Toys</a></li>
+                                    </ul>
+                                </li>
+                            </ul>
+
+                        </div><!--/Product Categories Widget -->
+
+                        <!-- Pricing Range Widget -->
+                        <div class="pricing-range-widget widget-item">
+
+                            <h3 class="widget-title">Khoảng giá</h3>
+
+                            <div class="price-range-container">
+                                <div class="current-range mb-3">
+                                    <span class="min-price">₫ 0</span>
+                                    <span class="max-price float-end">₫ 100.000</span>
+                                </div>
+
+                                <div class="range-slider">
+                                    <div class="slider-track"></div>
+                                    <div class="slider-progress"></div>
+                                    <input type="range" class="min-range" min="0" max="1000" value="0" step="10">
+                                    <input type="range" class="max-range" min="0" max="1000" value="100.000" step="10">
+                                </div>
+
+                                <div class="price-inputs mt-3">
+                                    <div class="row g-2">
+                                        <div class="col-6">
+                                            <div class="input-group input-group-sm">
+                                                <span class="input-group-text">₫</span>
+                                                <input type="number" class="form-control min-price-input"
+                                                    placeholder="Min" min="0" max="1000" value="0" step="10">
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="input-group input-group-sm">
+                                                <span class="input-group-text">₫</span>
+                                                <input type="number" class="form-control max-price-input"
+                                                    placeholder="Max" min="0" max="1000" value="100000" step="10">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="filter-actions mt-3">
+                                    <button type="button" class="btn btn-sm btn-primary w-100">Áp dụng bộ lọc</button>
+                                </div>
+                            </div>
+
+                        </div><!--/Pricing Range Widget -->
+
+                        <!-- Brand Filter Widget -->
+                        <h3 class="brand-filter-widget widget-item">Lọc theo thương hiệu</h3><!--/Brand Filter Widget -->
+
+                        <!-- Color Filter Widget -->
+                        <div class="color-filter-widget widget-item">
+
+                            <h3 class="widget-title">Lọc theo màu</h3>
+
+                            <div class="color-filter-content">
+                                <div class="color-options">
+                                    <div class="form-check color-option">
+                                        <input class="form-check-input" type="checkbox" value="black" id="color-black">
+                                        <label class="form-check-label" for="color-black">
+                                            <span class="color-swatch" style="background-color: #000000;"
+                                                title="Black"></span>
+                                        </label>
+                                    </div>
+
+                                    <div class="form-check color-option">
+                                        <input class="form-check-input" type="checkbox" value="white" id="color-white">
+                                        <label class="form-check-label" for="color-white">
+                                            <span class="color-swatch" style="background-color: #ffffff;"
+                                                title="White"></span>
+                                        </label>
+                                    </div>
+
+                                    <div class="form-check color-option">
+                                        <input class="form-check-input" type="checkbox" value="red" id="color-red">
+                                        <label class="form-check-label" for="color-red">
+                                            <span class="color-swatch" style="background-color: #e74c3c;"
+                                                title="Red"></span>
+                                        </label>
+                                    </div>
+
+                                    <div class="form-check color-option">
+                                        <input class="form-check-input" type="checkbox" value="blue" id="color-blue">
+                                        <label class="form-check-label" for="color-blue">
+                                            <span class="color-swatch" style="background-color: #3498db;"
+                                                title="Blue"></span>
+                                        </label>
+                                    </div>
+
+                                    <div class="form-check color-option">
+                                        <input class="form-check-input" type="checkbox" value="green" id="color-green">
+                                        <label class="form-check-label" for="color-green">
+                                            <span class="color-swatch" style="background-color: #2ecc71;"
+                                                title="Green"></span>
+                                        </label>
+                                    </div>
+
+                                    <div class="form-check color-option">
+                                        <input class="form-check-input" type="checkbox" value="yellow"
+                                            id="color-yellow">
+                                        <label class="form-check-label" for="color-yellow">
+                                            <span class="color-swatch" style="background-color: #f1c40f;"
+                                                title="Yellow"></span>
+                                        </label>
+                                    </div>
+
+                                    <div class="form-check color-option">
+                                        <input class="form-check-input" type="checkbox" value="purple"
+                                            id="color-purple">
+                                        <label class="form-check-label" for="color-purple">
+                                            <span class="color-swatch" style="background-color: #9b59b6;"
+                                                title="Purple"></span>
+                                        </label>
+                                    </div>
+
+                                    <div class="form-check color-option">
+                                        <input class="form-check-input" type="checkbox" value="orange"
+                                            id="color-orange">
+                                        <label class="form-check-label" for="color-orange">
+                                            <span class="color-swatch" style="background-color: #e67e22;"
+                                                title="Orange"></span>
+                                        </label>
+                                    </div>
+
+                                    <div class="form-check color-option">
+                                        <input class="form-check-input" type="checkbox" value="pink" id="color-pink">
+                                        <label class="form-check-label" for="color-pink">
+                                            <span class="color-swatch" style="background-color: #fd79a8;"
+                                                title="Pink"></span>
+                                        </label>
+                                    </div>
+
+                                    <div class="form-check color-option">
+                                        <input class="form-check-input" type="checkbox" value="brown" id="color-brown">
+                                        <label class="form-check-label" for="color-brown">
+                                            <span class="color-swatch" style="background-color: #795548;"
+                                                title="Brown"></span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="filter-actions mt-3">
+                                    <button type="button" class="btn btn-sm btn-outline-secondary">Clear All</button>
+                                    <button type="button" class="btn btn-sm btn-primary">Apply Filter</button>
+                                </div>
+                            </div>
+
+                        </div><!--/Color Filter Widget -->
+
+                        <!-- Brand Filter Widget -->
+                        <div class="brand-filter-widget widget-item">
+
+                            <h3 class="widget-title">Filter by Brand</h3>
+
+                            <div class="brand-filter-content">
+                                <div class="brand-search">
+                                    <input type="text" class="form-control" placeholder="Search brands...">
+                                    <i class="bi bi-search"></i>
+                                </div>
+
+                                <div class="brand-list">
+                                    <div class="brand-item">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="brand1">
+                                            <label class="form-check-label" for="brand1">
+                                                Nike
+                                                <span class="brand-count">(24)</span>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <div class="brand-item">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="brand2">
+                                            <label class="form-check-label" for="brand2">
+                                                Adidas
+                                                <span class="brand-count">(18)</span>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <div class="brand-item">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="brand3">
+                                            <label class="form-check-label" for="brand3">
+                                                Puma
+                                                <span class="brand-count">(12)</span>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <div class="brand-item">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="brand4">
+                                            <label class="form-check-label" for="brand4">
+                                                Reebok
+                                                <span class="brand-count">(9)</span>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <div class="brand-item">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="brand5">
+                                            <label class="form-check-label" for="brand5">
+                                                Under Armour
+                                                <span class="brand-count">(7)</span>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <div class="brand-item">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="brand6">
+                                            <label class="form-check-label" for="brand6">
+                                                New Balance
+                                                <span class="brand-count">(6)</span>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <div class="brand-item">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="brand7">
+                                            <label class="form-check-label" for="brand7">
+                                                Converse
+                                                <span class="brand-count">(5)</span>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <div class="brand-item">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="brand8">
+                                            <label class="form-check-label" for="brand8">
+                                                Vans
+                                                <span class="brand-count">(4)</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="brand-actions">
+                                    <button class="btn btn-sm btn-outline-primary">Apply Filter</button>
+                                    <button class="btn btn-sm btn-link">Clear All</button>
+                                </div>
+                            </div>
+
+                        </div><!--/Brand Filter Widget -->
+
+                    </div>
+
+                </div>
+
+                <div class="col-lg-8">
+
+                    <!-- Category Header Section -->
+                    <section id="category-header" class="category-header section">
+
+                        <div class="container" data-aos="fade-up">
+
+                            <!-- Filter and Sort Options -->
+                            <div class="filter-container mb-4" data-aos="fade-up" data-aos-delay="100">
+                                <div class="row g-3">
+                                    
+
+                                    <div class="col-12 col-md-6 col-lg-2">
+                                        <div class="filter-item">
+                                            <label for="priceRange" class="form-label">Khoảng giá</label>
+                                            <select class="form-select" id="priceRange">
+                                                <option selected="">Tất cả giá</option>
+                                                <option>Under ₫100.000</option>
+                                                <option>$25 to $50</option>
+                                                <option>$50 to $100</option>
+                                                <option>$100 to $200</option>
+                                                <option>$200 &amp; Above</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-12 col-md-6 col-lg-2">
+                                        <div class="filter-item">
+                                            <label for="sortBy" class="form-label">Sắp xếp theo</label>
+                                            <select class="form-select" id="sortBy">
+                                                <option selected="">Featured</option>
+                                                <option>Price: Low to High</option>
+                                                <option>Price: High to Low</option>
+                                                <option>Customer Rating</option>
+                                                <option>Newest Arrivals</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-12 col-md-6 col-lg-4">
+                                        <div class="filter-item">
+                                            <label class="form-label">Xem</label>
+                                            <div class="d-flex align-items-center">
+                                                <div class="view-options me-3">
+                                                    <button type="button" class="btn view-btn active" data-view="grid"
+                                                        aria-label="Grid view">
+                                                        <i class="bi bi-grid-3x3-gap-fill"></i>
+                                                    </button>
+                                                    <button type="button" class="btn view-btn" data-view="list"
+                                                        aria-label="List view">
+                                                        <i class="bi bi-list-ul"></i>
+                                                    </button>
+                                                </div>
+                                                <div class="items-per-page">
+                                                    <select class="form-select" id="itemsPerPage"
+                                                        aria-label="Items per page">
+                                                        <option value="12">10 sản phẩm mỗi trang</option>
+                                                        <option value="24">24 per page</option>
+                                                        <option value="48">48 per page</option>
+                                                        <option value="96">96 per page</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row mt-3">
+                                    <div class="col-12" data-aos="fade-up" data-aos-delay="200">
+                                        <div class="active-filters">
+                                            <span class="active-filter-label">Bộ lọc:</span>
+                                            <div class="filter-tags">
+                                                <span class="filter-tag">
+                                                    áo sơ mi <button class="filter-remove"><i
+                                                            class="bi bi-x"></i></button>
+                                                </span>
+                                                <span class="filter-tag">
+                                                    ₫ 300.000 - ₫500.000 <button class="filter-remove"><i
+                                                            class="bi bi-x"></i></button>
+                                                </span>
+                                                <button class="clear-all-btn">Xóa tất cả bộ lọc</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </section><!-- /Category Header Section -->
+
+                    <!-- Category Product List Section -->
+                    <section id="category-product-list" class="category-product-list section">
+                        <div class="container" data-aos="fade-up" data-aos-delay="100">
+                            <div class="row gy-4">
+                                @{
+                                    if (products == null || !products.Any())
+                                    {
+                                        <div class="col-12 text-center">
+                                            <h4>Không tìm thấy sản phẩm nào phù hợp với từ khóa: "<b>@ViewBag.SearchKey</b>"</h4>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        foreach (var product in products)
+                                        {
+                                            <div class="col-lg-6">
+                                                <div class="product-box">
+                                                    <div class="product-thumb">
+                                                        <span class="product-label">New Season</span>
+                                                        <img src="/data/images/@product.UrlhinhAnhChinh"
+                                                            alt="@product.TenHangHoa" class="main-img" loading="lazy">
+                                                        <div class="product-overlay">
+                                                            <div class="product-quick-actions">
+                                                                <button type="button" class="quick-action-btn">
+                                                                    <i class="bi bi-heart"></i>
+                                                                </button>
+                                                                <button type="button" class="quick-action-btn">
+                                                                    <i class="bi bi-arrow-repeat"></i>
+                                                                </button>
+                                                                <a href="/Details/@product.Id" class="quick-action-btn">
+                                                                    <i class="bi bi-eye"></i>
+                                                                </a>
+                                                            </div>
+                                                            <div class="add-to-cart-container">
+                                                                <a href="/AddToCart/@product.MaHangHoa" class="add-to-cart-btn">Add to Cart</a>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="product-content">
+                                                        <div class="product-details">
+                                                            <h3 class="product-title">
+                                                                <a href="/Details/@product.Id">@(string.IsNullOrWhiteSpace(product.TenHangHoa_vi) ? product.TenHangHoa : product.TenHangHoa_vi)</a>
+                                                            </h3>
+                                                            <div class="product-price">
+                                                                <span>@String.Format("{0:#,##0}", @product.GiaBan) đ</span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="product-rating-container">
+                                                            <div class="rating-stars">
+                                                                <i class="bi bi-star-fill"></i>
+                                                                <i class="bi bi-star-fill"></i>
+                                                                <i class="bi bi-star-fill"></i>
+                                                                <i class="bi bi-star-fill"></i>
+                                                                <i class="bi bi-star"></i>
+                                                            </div>
+                                                            <span class="rating-number">4.0</span>
+                                                        </div>
+                                                        <div class="product-color-options">
+                                                            <span class="color-option" style="background-color: #3b82f6;"></span>
+                                                            <span class="color-option" style="background-color: #22c55e;"></span>
+                                                            <span class="color-option active" style="background-color: #f97316;"></span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        }
+                                    }
+                                }
+                            </div>
+                        </div>
+                    </section>
+
+
+                    <!-- Category Pagination Section -->
+                    <section id="category-pagination" class="category-pagination section">
+
+                        <div class="container">
+                            <nav class="d-flex justify-content-center" aria-label="Page navigation">
+                                <ul>
+                                    <li>
+                                        <a href="#" aria-label="Previous page">
+                                            <i class="bi bi-arrow-left"></i>
+                                            <span class="d-none d-sm-inline">Previous</span>
+                                        </a>
+                                    </li>
+
+                                    <li><a href="#" class="active">1</a></li>
+                                    <li><a href="#">2</a></li>
+                                    <li><a href="#">3</a></li>
+                                    <li class="ellipsis">...</li>
+                                    <li><a href="#">8</a></li>
+                                    <li><a href="#">9</a></li>
+                                    <li><a href="#">10</a></li>
+
+                                    <li>
+                                        <a href="#" aria-label="Next page">
+                                            <span class="d-none d-sm-inline">Next</span>
+                                            <i class="bi bi-arrow-right"></i>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </nav>
+                        </div>
+
+                    </section><!-- /Category Pagination Section -->
+
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+    <footer id="footer" class="footer">
+        <div class="footer-newsletter">
+            <div class="container">
+                <div class="row justify-content-center">
+                    <div class="col-lg-8 text-center">
+                        <h2>Đăng ký nhận tin</h2>
+                        <p>Nhận thông báo về các ưu đãi đặc biệt, sản phẩm mới và khuyến mãi hấp dẫn.</p>
+                        <form action="forms/newsletter.php" method="post" class="php-email-form">
+                            <div class="newsletter-form d-flex">
+                                <input type="email" name="email" placeholder="Nhập email của bạn" required="">
+                                <button type="submit">Đăng ký</button>
+                            </div>
+                            <div class="loading">Đang gửi...</div>
+                            <div class="error-message"></div>
+                            <div class="sent-message">Đăng ký nhận tin thành công!</div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="footer-main">
+            <div class="container">
+                <div class="row gy-4">
+                    <div class="col-lg-3 col-md-6 col-sm-12">
+                        <div class="footer-widget footer-about">
+                            <a href="/" class="logo">
+                                <span class="sitename">NTV Store</span>
+                            </a>
+                            <p>Chúng tôi cung cấp những sản phẩm thời trang chất lượng cao với giá cả phải chăng, mang
+                                đến phong cách riêng cho mỗi khách hàng.</p>
+                            <div class="footer-contact mt-4">
+                                <div class="contact-item">
+                                    <i class="bi bi-geo-alt"></i>
+                                    <span>123 Đường Thời Trang, Quận 1, TP. HCM</span>
+                                </div>
+                                <div class="contact-item">
+                                    <i class="bi bi-telephone"></i>
+                                    <span>0123.456.789</span>
+                                </div>
+                                <div class="contact-item">
+                                    <i class="bi bi-envelope"></i>
+                                    <span>contact@ntvstore.com</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-2 col-md-6 col-sm-6">
+                        <div class="footer-widget">
+                            <h4>Mua sắm</h4>
+                            <ul class="footer-links">
+                                <li><a href="category.html">Sản phẩm mới</a></li>
+                                <li><a href="category.html">Bán chạy nhất</a></li>
+                                <li><a href="category.html">Thời trang nữ</a></li>
+                                <li><a href="category.html">Thời trang nam</a></li>
+                                <li><a href="category.html">Phụ kiện</a></li>
+                                <li><a href="category.html">Khuyến mãi</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-2 col-md-6 col-sm-6">
+                        <div class="footer-widget">
+                            <h4>Hỗ trợ</h4>
+                            <ul class="footer-links">
+                                <li><a href="support.html">Trung tâm trợ giúp</a></li>
+                                <li><a href="account.html">Theo dõi đơn hàng</a></li>
+                                <li><a href="shiping-info.html">Thông tin vận chuyển</a></li>
+                                <li><a href="return-policy.html">Đổi trả & Hoàn tiền</a></li>
+                                <li><a href="#">Hướng dẫn chọn size</a></li>
+                                <li><a href="contact.html">Liên hệ</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-2 col-md-6 col-sm-6">
+                        <div class="footer-widget">
+                            <h4>Công ty</h4>
+                            <ul class="footer-links">
+                                <li><a href="/About">Về chúng tôi</a></li>
+                                <li><a href="/About">Tuyển dụng</a></li>
+                                <li><a href="/About">Tin tức</a></li>
+                                <li><a href="/About">Liên kết</a></li>
+                                <li><a href="/About">Trách nhiệm xã hội</a></li>
+                                <li><a href="/About">Nhà đầu tư</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-6 col-sm-6">
+                        <div class="footer-widget">
+                            <h4>Tải ứng dụng</h4>
+                            <p>Mua sắm tiện lợi hơn với ứng dụng di động</p>
+                            <div class="app-buttons">
+                                <a href="#" class="app-btn">
+                                    <i class="bi bi-apple"></i>
+                                    <span>App Store</span>
+                                </a>
+                                <a href="#" class="app-btn">
+                                    <i class="bi bi-google-play"></i>
+                                    <span>Google Play</span>
+                                </a>
+                            </div>
+                            <div class="social-links mt-4">
+                                <h5>Theo dõi chúng tôi</h5>
+                                <div class="social-icons">
+                                    <a href="#" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+                                    <a href="#" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+                                    <a href="#" aria-label="Twitter"><i class="bi bi-twitter-x"></i></a>
+                                    <a href="#" aria-label="TikTok"><i class="bi bi-tiktok"></i></a>
+                                    <a href="#" aria-label="Pinterest"><i class="bi bi-pinterest"></i></a>
+                                    <a href="#" aria-label="YouTube"><i class="bi bi-youtube"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="container">
+                <div class="payment-methods d-flex align-items-center justify-content-center">
+                    <span>Chấp nhận thanh toán:</span>
+                    <div class="payment-icons">
+                        <i class="bi bi-credit-card" aria-label="Thẻ tín dụng"></i>
+                        <i class="bi bi-paypal" aria-label="PayPal"></i>
+                        <i class="bi bi-bank" aria-label="Chuyển khoản"></i>
+                        <i class="bi bi-wallet2" aria-label="Ví điện tử"></i>
+                        <i class="bi bi-cash" aria-label="Tiền mặt"></i>
+                    </div>
+                </div>
+                <div class="legal-links">
+                    <a href="tos.html">Điều khoản dịch vụ</a>
+                    <a href="privacy.html">Chính sách bảo mật</a>
+                    <a href="tos.html">Cài đặt cookie</a>
+                </div>
+                <div class="copyright text-center">
+                    <p>© <span>Bản quyền</span> <strong class="sitename">NTV Store</strong>. Đã đăng ký Bản quyền.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Scroll Top -->
+    <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center"><i
+            class="bi bi-arrow-up-short"></i></a>
+    <!-- Chatbot Toggle Button -->
+    <button id="chatbot-toggler">
+        <span><i class="bi bi-chat-dots-fill"></i></span>
+        <span><i class="bi bi-x-lg"></i></span>
+    </button>
+    <!-- Chatbot Popup -->
+    <div class="chatbot-popup">
+        <!-- Chatbot Header -->
+        <div class="chat-header">
+            <div class="header-info">
+                <img class="chatbot-logo" src="img/robotic.png" alt="Chatbot Logo">
+                <h2 class="logo-text">Trợ lý NTV</h2>
+            </div>
+            <button id="close-chatbot"><i class="bi bi-chevron-down"></i></button>
+        </div>
+        <!-- Chatbot Body -->
+        <div class="chat-body">
+            <div class="message bot-message">
+                <img class="bot-avatar" src="img/robotic.png" alt="Chatbot Logo">
+                <div class="message-text">
+                    Xin chào quý khách! <br>
+                    Tôi là trợ lý ảo của NTV Store, tôi có thể giúp gì cho bạn hôm nay?
+                </div>
+            </div>
+        </div>
+        <!-- Chatbot Footer -->
+        <div class="chat-footer">
+            <form action="#" class="chat-form">
+                <textarea placeholder="Nhập tin nhắn của bạn..." class="message-input" required></textarea>
+                <div class="chat-controls">
+                    <button type="button" id="emoji-picker" title="Chọn biểu tượng cảm xúc">
+                        <i class="bi bi-emoji-smile"></i>
+                    </button>
+                    <div class="file-upload-wrapper">
+                        <input type="file" accept="image/*" id="file-input" hidden />
+                        <img src="#" alt="File đính kèm" />
+                        <button type="button" id="file-upload" title="Đính kèm hình ảnh">
+                            <i class="bi bi-paperclip"></i>
+                        </button>
+                        <button type="button" id="file-cancel" title="Hủy đính kèm">
+                            <i class="bi bi-x"></i>
+                        </button>
+                    </div>
+                    <button type="submit" id="send-message" title="Gửi tin nhắn">
+                        <i class="bi bi-send-fill"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <!-- Emoji Mart script -->
+    <script src="https://cdn.jsdelivr.net/npm/emoji-mart@latest/dist/browser.js"></script>
+    <!-- Chatbot script -->
+    <script src="js/bot.js"></script>
+    <!-- Cart Badge Scripts -->
+    <script src="~/js/cart-badge.js"></script>
+    <!-- Preloader -->
+    <div id="preloader"></div>
+    <!-- Vendor JS Files -->
+    <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="/assets/vendor/php-email-form/validate.js"></script>
+    <script src="/assets/vendor/swiper/swiper-bundle.min.js"></script>
+    <script src="/assets/vendor/aos/aos.js"></script>
+    <script src="/assets/vendor/imagesloaded/imagesloaded.pkgd.min.js"></script>
+    <script src="/assets/vendor/isotope-layout/isotope.pkgd.min.js"></script>
+    <script src="/assets/vendor/glightbox/js/glightbox.min.js"></script>
+    <script src="/assets/vendor/drift-zoom/Drift.min.js"></script>
+    <script src="/assets/vendor/purecounter/purecounter_vanilla.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <!-- Main JS File -->
+    <script src="/assets/js/main.js"></script>
+    
+    <!-- Modal tìm kiếm bằng hình ảnh -->
+    <div class="modal fade" id="imageSearchModal" tabindex="-1" aria-labelledby="imageSearchModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title" id="imageSearchModalLabel">Tìm kiếm bằng hình ảnh</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form action="/search" method="POST" enctype="multipart/form-data">
+                        <div class="text-center mb-4">
+                            <div class="upload-preview mb-3">
+                                <img id="previewImage" src="#" alt="Xem trước"
+                                    style="max-width: 100%; max-height: 200px; display: none;">
+                            </div>
+                            <div class="upload-zone position-relative mb-3 mx-auto"
+                                style="width: 100%; max-width: 300px; height: 150px; border: 2px dashed #ccc; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                                <input type="file" name="imageFile" id="imageFileInput" accept="image/*"
+                                    class="position-absolute"
+                                    style="width: 100%; height: 100%; opacity: 0; cursor: pointer;">
+                                <div class="text-center" id="uploadPlaceholder">
+                                    <i class="bi bi-cloud-upload" style="font-size: 2rem;"></i>
+                                    <p class="mb-0 mt-2">Kéo thả hoặc nhấp để chọn ảnh</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-search me-2"></i>Tìm kiếm sản phẩm tương tự
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer border-0 justify-content-center">
+                    <p class="text-muted small">Hệ thống sẽ tìm kiếm các sản phẩm có hình ảnh giống với ảnh bạn tải lên
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+</body>
+
+</html>

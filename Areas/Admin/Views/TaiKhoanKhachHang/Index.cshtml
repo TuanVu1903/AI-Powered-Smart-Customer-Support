@@ -1,0 +1,250 @@
+@model IEnumerable<dynamic>
+@{
+    ViewData["Title"] = "Quản lý Tài khoản Khách hàng";
+    Layout = "~/Views/Shared/_LayoutQuanLy.cshtml";
+}
+
+<div class="container-fluid">
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-lg-4 col-md-6 mb-3">
+            <div class="card border-primary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Tổng tài khoản</h6>
+                            <h3 class="mb-0">@ViewBag.TotalAccounts</h3>
+                        </div>
+                        <div class="text-primary">
+                            <i class="ti ti-users fs-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 col-md-6 mb-3">
+            <div class="card border-success">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Đang hoạt động</h6>
+                            <h3 class="mb-0 text-success">@ViewBag.ActiveAccounts</h3>
+                        </div>
+                        <div class="text-success">
+                            <i class="ti ti-user-check fs-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 col-md-6 mb-3">
+            <div class="card border-danger">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Đã khóa</h6>
+                            <h3 class="mb-0 text-danger">@ViewBag.InactiveAccounts</h3>
+                        </div>
+                        <div class="text-danger">
+                            <i class="ti ti-user-x fs-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Accounts Table -->
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="ti ti-users"></i> Danh sách Tài khoản Khách hàng</h5>
+            <form method="get" class="d-flex gap-2">
+                <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Tìm username, email..." style="width: 300px;">
+                <button class="btn btn-primary" type="submit">
+                    <i class="ti ti-search"></i> Tìm
+                </button>
+            </form>
+        </div>
+        <div class="card-body">
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="ti ti-check"></i> @TempData["Success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="ti ti-alert-circle"></i> @TempData["Error"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            <div class="table-responsive">
+                <table class="table table-hover table-bordered">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 50px;">#</th>
+                            <th>Tên đăng nhập</th>
+                            <th>Email</th>
+                            <th>Tên khách hàng</th>
+                            <th style="width: 150px;">Ngày tạo</th>
+                            <th style="width: 120px;">Trạng thái</th>
+                            <th style="width: 150px;">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            int index = (ViewBag.Page - 1) * ViewBag.PageSize + 1;
+                            foreach (var item in Model)
+                            {
+                                var account = item.Account;
+                                var customer = item.Customer;
+                                
+                                <tr>
+                                    <td>@index</td>
+                                    <td>
+                                        <strong>@account.TaiKhoan</strong><br>
+                                        <small class="text-muted">ID: @account.Id</small>
+                                    </td>
+                                    <td>-</td>
+                                    <td>
+                                        @if (customer != null)
+                                        {
+                                            <span>@customer.TenKhachHang</span><br>
+                                            <small class="text-muted">@(customer.Sdt ?? "")</small>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">Chưa có thông tin</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">-</small>
+                                    </td>
+                                    <td>
+                                        @if (account.Active == true)
+                                        {
+                                            <span class="badge bg-success">
+                                                <i class="ti ti-check"></i> Hoạt động
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">
+                                                <i class="ti ti-x"></i> Đã khóa
+                                            </span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <a href="/Admin/TaiKhoanKhachHang/Details/@account.Id" class="btn btn-sm btn-info" title="Xem chi tiết">
+                                                <i class="ti ti-eye"></i>
+                                            </a>
+                                            <button type="button" class="btn btn-sm btn-@(account.Active == true ? "warning" : "success")" onclick="toggleStatus('@account.Id')" title="@(account.Active == true ? "Khóa tài khoản" : "Kích hoạt tài khoản")">
+                                                <i class="ti ti-@(account.Active == true ? "lock" : "lock-open")"></i>
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-danger" onclick="deleteAccount('@account.Id')" title="Xóa">
+                                                <i class="ti ti-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                index++;
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-4">
+                                    <i class="ti ti-inbox" style="font-size: 48px;"></i>
+                                    <p>Không có tài khoản nào</p>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            @if (ViewBag.TotalPages > 1)
+            {
+                <nav aria-label="Page navigation" class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        <li class="page-item @(ViewBag.Page == 1 ? "disabled" : "")">
+                            <a class="page-link" href="?page=@(ViewBag.Page - 1)&search=@ViewBag.Search">Trước</a>
+                        </li>
+                        @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                        {
+                            <li class="page-item @(i == ViewBag.Page ? "active" : "")">
+                                <a class="page-link" href="?page=@i&search=@ViewBag.Search">@i</a>
+                            </li>
+                        }
+                        <li class="page-item @(ViewBag.Page == ViewBag.TotalPages ? "disabled" : "")">
+                            <a class="page-link" href="?page=@(ViewBag.Page + 1)&search=@ViewBag.Search">Sau</a>
+                        </li>
+                    </ul>
+                </nav>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function toggleStatus(id) {
+            if (!confirm('Bạn có chắc muốn thay đổi trạng thái tài khoản này?')) {
+                return;
+            }
+            
+            fetch('/Admin/TaiKhoanKhachHang/ToggleStatus', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `id=${encodeURIComponent(id)}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(data.message);
+                    location.reload();
+                } else {
+                    alert('Lỗi: ' + data.message);
+                }
+            })
+            .catch(error => {
+                alert('Lỗi: ' + error);
+            });
+        }
+        
+        function deleteAccount(id) {
+            if (!confirm('Bạn có chắc muốn xóa tài khoản này? Hành động này không thể hoàn tác!')) {
+                return;
+            }
+            
+            fetch('/Admin/TaiKhoanKhachHang/Delete', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `id=${encodeURIComponent(id)}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(data.message);
+                    location.reload();
+                } else {
+                    alert('Lỗi: ' + data.message);
+                }
+            })
+            .catch(error => {
+                alert('Lỗi: ' + error);
+            });
+        }
+    </script>
+}
+

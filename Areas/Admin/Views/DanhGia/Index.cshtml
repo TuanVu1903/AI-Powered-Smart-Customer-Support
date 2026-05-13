@@ -1,0 +1,258 @@
+@model IEnumerable<dynamic>
+@{
+    ViewData["Title"] = "Quản lý Đánh giá";
+    Layout = "~/Views/Shared/_LayoutQuanLy.cshtml";
+}
+
+<style>
+    .review-content {
+        max-width: 400px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .rating-stars {
+        color: #ffc107;
+    }
+</style>
+
+<div class="container-fluid">
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-primary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Tổng đánh giá</h6>
+                            <h3 class="mb-0">@ViewBag.TotalReviews</h3>
+                        </div>
+                        <div class="text-primary">
+                            <i class="ti ti-star fs-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-success">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Đã duyệt</h6>
+                            <h3 class="mb-0 text-success">@ViewBag.ApprovedReviews</h3>
+                        </div>
+                        <div class="text-success">
+                            <i class="ti ti-check fs-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-warning">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Chờ duyệt</h6>
+                            <h3 class="mb-0 text-warning">@ViewBag.PendingReviews</h3>
+                        </div>
+                        <div class="text-warning">
+                            <i class="ti ti-clock fs-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-info">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Đánh giá TB</h6>
+                            <h3 class="mb-0 text-info">
+                                @(((double)ViewBag.AverageRating).ToString("F1")) <i class="ti ti-star-filled" style="font-size: 1.2rem;"></i>
+                            </h3>
+                        </div>
+                        <div class="text-info">
+                            <i class="ti ti-chart-bar fs-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reviews Table -->
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="ti ti-message-circle"></i> Danh sách Đánh giá</h5>
+            <form method="get" class="d-flex gap-2">
+                <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Tìm kiếm..." style="width: 300px;">
+                <button class="btn btn-primary" type="submit">
+                    <i class="ti ti-search"></i> Tìm
+                </button>
+            </form>
+        </div>
+        <div class="card-body">
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="ti ti-check"></i> @TempData["Success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="ti ti-alert-circle"></i> @TempData["Error"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            <div class="table-responsive">
+                <table class="table table-hover table-bordered">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 50px;">#</th>
+                            <th>Sản phẩm</th>
+                            <th>Khách hàng</th>
+                            <th style="width: 100px;">Đánh giá</th>
+                            <th>Nội dung</th>
+                            <th style="width: 150px;">Ngày đánh giá</th>
+                            <th style="width: 100px;">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            int index = (ViewBag.Page - 1) * ViewBag.PageSize + 1;
+                            foreach (var item in Model)
+                            {
+                                var review = item.Review;
+                                var product = item.Product;
+                                
+                                <tr>
+                                    <td>@index</td>
+                                    <td>
+                                        @if (product != null)
+                                        {
+                                            <div class="d-flex align-items-center">
+                                                @if (!string.IsNullOrEmpty(product.UrlhinhAnhChinh))
+                                                {
+                                                    <img src="@product.UrlhinhAnhChinh" alt="@product.TenHangHoa" class="img-thumbnail me-2" style="width: 50px; height: 50px; object-fit: cover;">
+                                                }
+                                                <div>
+                                                    <strong>@product.TenHangHoa</strong><br>
+                                                    <small class="text-muted">ID: @product.Id</small>
+                                                </div>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">Sản phẩm không tồn tại</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">ID: @review.IdKhachHang</small>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="rating-stars">
+                                            @for (int i = 1; i <= 5; i++)
+                                            {
+                                                if (i <= (review.SoSao ?? 0))
+                                                {
+                                                    <i class="ti ti-star-filled"></i>
+                                                }
+                                                else
+                                                {
+                                                    <i class="ti ti-star"></i>
+                                                }
+                                            }
+                                        </div>
+                                        <small class="text-muted">@(review.SoSao ?? 0)/5</small>
+                                    </td>
+                                    <td>
+                                        <div class="review-content" title="@review.DanhGia">
+                                            @(review.DanhGia ?? "Không có nội dung")
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <small>@review.NgayDanhGia.ToString("dd/MM/yyyy HH:mm")</small>
+                                    </td>
+                                    <td>
+                                        <button type="button" class="btn btn-sm btn-danger" onclick="deleteReview(@review.Id)" title="Xóa">
+                                            <i class="ti ti-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                index++;
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">
+                                    <i class="ti ti-inbox" style="font-size: 48px;"></i>
+                                    <p>Không có đánh giá nào</p>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            @if (ViewBag.TotalPages > 1)
+            {
+                <nav aria-label="Page navigation" class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        <li class="page-item @(ViewBag.Page == 1 ? "disabled" : "")">
+                            <a class="page-link" href="?page=@(ViewBag.Page - 1)&status=@ViewBag.Status&search=@ViewBag.Search">Trước</a>
+                        </li>
+                        @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                        {
+                            <li class="page-item @(i == ViewBag.Page ? "active" : "")">
+                                <a class="page-link" href="?page=@i&status=@ViewBag.Status&search=@ViewBag.Search">@i</a>
+                            </li>
+                        }
+                        <li class="page-item @(ViewBag.Page == ViewBag.TotalPages ? "disabled" : "")">
+                            <a class="page-link" href="?page=@(ViewBag.Page + 1)&status=@ViewBag.Status&search=@ViewBag.Search">Sau</a>
+                        </li>
+                    </ul>
+                </nav>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function deleteReview(id) {
+            if (!confirm('Bạn có chắc muốn xóa đánh giá này? Hành động này không thể hoàn tác!')) {
+                return;
+            }
+            
+            fetch('/Admin/DanhGia/Delete', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `id=${id}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(data.message);
+                    location.reload();
+                } else {
+                    alert('Lỗi: ' + data.message);
+                }
+            })
+            .catch(error => {
+                alert('Lỗi: ' + error);
+            });
+        }
+    </script>
+}
+

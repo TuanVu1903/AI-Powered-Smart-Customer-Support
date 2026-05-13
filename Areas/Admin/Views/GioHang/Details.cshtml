@@ -1,0 +1,284 @@
+@model IEnumerable<dynamic>
+@{
+    ViewData["Title"] = "Chi tiết Đơn hàng";
+    Layout = "~/Views/Shared/_LayoutQuanLy.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12 mb-3">
+            <a href="/Admin/GioHang/Index" class="btn btn-outline-secondary">
+                <i class="ti ti-arrow-left"></i> Quay lại danh sách
+            </a>
+        </div>
+    </div>
+    
+    <div class="row">
+        <!-- Order Information -->
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="ti ti-list-details"></i> Chi tiết Đơn hàng</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <p class="mb-2"><strong>Mã đơn hàng:</strong></p>
+                            <p class="text-muted">@ViewBag.MaGioHang</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-2"><strong>Trạng thái:</strong></p>
+                            @if (ViewBag.DaThanhToan)
+                            {
+                                <span class="badge bg-success">
+                                    <i class="ti ti-check"></i> Đã thanh toán
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning">
+                                    <i class="ti ti-clock"></i> Chưa thanh toán
+                                </span>
+                            }
+                        </div>
+                        <div class="col-md-6 mt-3">
+                            <p class="mb-2"><strong>Ngày đặt hàng:</strong></p>
+                            <p class="text-muted">
+                                @if (ViewBag.NgayThanhToan != null)
+                                {
+                                    @(((DateTime)ViewBag.NgayThanhToan).ToString("dd/MM/yyyy HH:mm:ss"))
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Chưa có</span>
+                                }
+                            </p>
+                        </div>
+                        <div class="col-md-6 mt-3">
+                            <p class="mb-2"><strong>Tổng tiền:</strong></p>
+                            <p class="text-success fw-bold fs-4">@(((float)ViewBag.TotalAmount).ToString("N0"))đ</p>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <h6 class="mb-3">Sản phẩm trong đơn hàng:</h6>
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="width: 80px;">Hình ảnh</th>
+                                    <th>Tên sản phẩm</th>
+                                    <th style="width: 100px;">Size</th>
+                                    <th style="width: 100px;">Màu</th>
+                                    <th style="width: 100px;">Số lượng</th>
+                                    <th style="width: 150px;">Đơn giá</th>
+                                    <th style="width: 150px;">Thành tiền</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null && Model.Any())
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                        var cartItem = item.Item;
+                                        var product = item.Product;
+                                        
+                                        <tr>
+                                            <td>
+                                                @if (product != null && !string.IsNullOrEmpty(product.UrlhinhAnhChinh))
+                                                {
+                                                    <img src="@product.UrlhinhAnhChinh" alt="@product.TenHangHoa" class="img-thumbnail" style="width: 60px; height: 60px; object-fit: cover;">
+                                                }
+                                                else
+                                                {
+                                                    <div class="bg-light d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                                                        <i class="ti ti-photo"></i>
+                                                    </div>
+                                                }
+                                            </td>
+                                            <td>
+                                                @if (product != null)
+                                                {
+                                                    <strong>@product.TenHangHoa</strong><br>
+                                                    <small class="text-muted">ID: @product.Id</small>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">Sản phẩm không tồn tại</span>
+                                                }
+                                            </td>
+                                            <td>@(cartItem.Size ?? "N/A")</td>
+                                            <td>@(cartItem.Color ?? "N/A")</td>
+                                            <td class="text-center">
+                                                <span class="badge bg-primary">@(cartItem.SoLuong ?? 0)</span>
+                                            </td>
+                                            <td class="text-end">
+                                                @if (product != null)
+                                                {
+                                                    @(((float)product.GiaBan).ToString("N0"))
+                                                }
+                                                else
+                                                {
+                                                    <span>0</span>
+                                                }đ
+                                            </td>
+                                            <td class="text-end fw-bold">
+                                                @if (product != null && cartItem.SoLuong != null)
+                                                {
+                                                    @(((float)(product.GiaBan * cartItem.SoLuong)).ToString("N0"))
+                                                }
+                                                else
+                                                {
+                                                    <span>0</span>
+                                                }đ
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="7" class="text-center text-muted">Không có sản phẩm</td>
+                                    </tr>
+                                }
+                            </tbody>
+                            <tfoot class="table-light">
+                                <tr>
+                                    <td colspan="6" class="text-end fw-bold">Tổng số lượng:</td>
+                                    <td class="text-center">
+                                        <span class="badge bg-primary fs-6">@ViewBag.TotalQuantity items</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="6" class="text-end fw-bold fs-5">Tổng cộng:</td>
+                                    <td class="text-end fw-bold text-success fs-4">@(((float)ViewBag.TotalAmount).ToString("N0"))đ</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Customer Information -->
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="ti ti-user"></i> Thông tin Khách hàng</h5>
+                </div>
+                <div class="card-body">
+                    @if (ViewBag.KhachHang != null)
+                    {
+                        var kh = ViewBag.KhachHang;
+                        <div class="mb-3">
+                            <label class="text-muted small">Tên khách hàng</label>
+                            <p class="fw-bold">@kh.TenKhachHang</p>
+                        </div>
+                        <div class="mb-3">
+                            <label class="text-muted small">Số điện thoại</label>
+                            <p>@(kh.Sdt ?? "Chưa có")</p>
+                        </div>
+                        <div class="mb-3">
+                            <label class="text-muted small">Địa chỉ</label>
+                            <p>@(kh.DiaChi ?? "Chưa có")</p>
+                        </div>
+                        <div class="mb-3">
+                            <label class="text-muted small">Email</label>
+                            <p>@(kh.Id ?? "Chưa có")</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info">
+                            <i class="ti ti-user-question"></i>
+                            <strong>Khách vãng lai</strong>
+                            <p class="mb-0 mt-2 small">Đơn hàng này được đặt bởi khách vãng lai (chưa đăng nhập)</p>
+                        </div>
+                    }
+                </div>
+            </div>
+            
+            <!-- Actions -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="ti ti-settings"></i> Thao tác</h5>
+                </div>
+                <div class="card-body">
+                    @if (!ViewBag.DaThanhToan)
+                    {
+                        <button type="button" class="btn btn-success w-100 mb-2" onclick="updateStatusDetail('@ViewBag.MaGioHang', true)">
+                            <i class="ti ti-check"></i> Đánh dấu Đã thanh toán
+                        </button>
+                    }
+                    else
+                    {
+                        <button type="button" class="btn btn-warning w-100 mb-2" onclick="updateStatusDetail('@ViewBag.MaGioHang', false)">
+                            <i class="ti ti-clock"></i> Đánh dấu Chưa thanh toán
+                        </button>
+                    }
+                    <button type="button" class="btn btn-danger w-100" onclick="deleteOrderDetail('@ViewBag.MaGioHang')">
+                        <i class="ti ti-trash"></i> Xóa đơn hàng
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function updateStatusDetail(maGioHang, daThanhToan) {
+            if (!confirm('Bạn có chắc muốn cập nhật trạng thái đơn hàng này?')) {
+                return;
+            }
+            
+            fetch('/Admin/GioHang/UpdateStatus', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `maGioHang=${encodeURIComponent(maGioHang)}&daThanhToan=${daThanhToan}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(data.message);
+                    location.reload();
+                } else {
+                    alert('Lỗi: ' + data.message);
+                }
+            })
+            .catch(error => {
+                alert('Lỗi khi cập nhật: ' + error);
+            });
+        }
+        
+        function deleteOrderDetail(maGioHang) {
+            if (!confirm('Bạn có chắc muốn xóa đơn hàng này? Hành động này không thể hoàn tác!')) {
+                return;
+            }
+            
+            fetch('/Admin/GioHang/Delete', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `maGioHang=${encodeURIComponent(maGioHang)}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(data.message);
+                    window.location.href = '/Admin/GioHang/Index';
+                } else {
+                    alert('Lỗi: ' + data.message);
+                }
+            })
+            .catch(error => {
+                alert('Lỗi khi xóa: ' + error);
+            });
+        }
+    </script>
+}
+

@@ -1,0 +1,179 @@
+@model WebApp.Models.Voucher
+@{
+    ViewData["Title"] = "Chi tiết Voucher";
+    Layout = "~/Views/Shared/_LayoutQuanLy.cshtml";
+    var usageHistory = ViewBag.UsageHistory as IEnumerable<WebApp.Models.VoucherUsage>;
+    var totalDiscount = (decimal)ViewBag.TotalDiscount;
+}
+
+<div class="card mb-3">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="ti ti-ticket"></i> Chi tiết Voucher: @Model.MaVoucher</h5>
+        <div>
+            <a href="/Admin/Voucher/Edit/@Model.Id" class="btn btn-warning btn-sm">
+                <i class="ti ti-edit"></i> Chỉnh sửa
+            </a>
+            <a href="/Admin/Voucher/Index" class="btn btn-secondary btn-sm">
+                <i class="ti ti-arrow-left"></i> Quay lại
+            </a>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <table class="table table-bordered">
+                    <tr>
+                        <th style="width: 200px;">Mã Voucher</th>
+                        <td><strong class="text-primary">@Model.MaVoucher</strong></td>
+                    </tr>
+                    <tr>
+                        <th>Tên Voucher</th>
+                        <td>@Model.TenVoucher</td>
+                    </tr>
+                    <tr>
+                        <th>Mô tả</th>
+                        <td>@(Model.MoTa ?? "Không có")</td>
+                    </tr>
+                    <tr>
+                        <th>Loại giảm giá</th>
+                        <td>
+                            @if (Model.LoaiGiamGia == "PhanTram")
+                            {
+                                <span class="badge bg-info">Phần trăm</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">Tiền mặt</span>
+                            }
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Giá trị giảm</th>
+                        <td>
+                            <strong>@Model.GetGiaTriGiamText()</strong>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Điều kiện đơn hàng</th>
+                        <td>@Model.GetDieuKienText()</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="col-md-6">
+                <table class="table table-bordered">
+                    <tr>
+                        <th style="width: 200px;">Ngày bắt đầu</th>
+                        <td>@Model.NgayBatDau.ToString("dd/MM/yyyy HH:mm")</td>
+                    </tr>
+                    <tr>
+                        <th>Ngày kết thúc</th>
+                        <td>@Model.NgayKetThuc.ToString("dd/MM/yyyy HH:mm")</td>
+                    </tr>
+                    <tr>
+                        <th>Số lượng tối đa</th>
+                        <td>@(Model.SoLuongToiDa?.ToString() ?? "Không giới hạn")</td>
+                    </tr>
+                    <tr>
+                        <th>Đã sử dụng</th>
+                        <td><strong class="text-primary">@Model.SoLuongDaSuDung</strong></td>
+                    </tr>
+                    <tr>
+                        <th>Số lần/khách hàng</th>
+                        <td>@(Model.SoLanSuDungToiDaMotKhachHang?.ToString() ?? "Không giới hạn")</td>
+                    </tr>
+                    <tr>
+                        <th>Trạng thái</th>
+                        <td>
+                            @if (Model.IsValid())
+                            {
+                                <span class="badge bg-success">Đang hoạt động</span>
+                            }
+                            else if (DateTime.Now > Model.NgayKetThuc)
+                            {
+                                <span class="badge bg-secondary">Đã hết hạn</span>
+                            }
+                            else if (DateTime.Now < Model.NgayBatDau)
+                            {
+                                <span class="badge bg-warning">Chưa bắt đầu</span>
+                            }
+                            else if (!Model.Active)
+                            {
+                                <span class="badge bg-dark">Vô hiệu hóa</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">Hết lượt</span>
+                            }
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="row mt-3">
+            <div class="col-md-12">
+                <div class="alert alert-info">
+                    <h6><i class="ti ti-chart-bar"></i> Thống kê</h6>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <strong>Tổng lượt sử dụng:</strong> @Model.SoLuongDaSuDung
+                        </div>
+                        <div class="col-md-4">
+                            <strong>Tổng giá trị đã giảm:</strong> @totalDiscount.ToString("N0")đ
+                        </div>
+                        <div class="col-md-4">
+                            <strong>Trung bình giảm/lần:</strong> 
+                            @(Model.SoLuongDaSuDung > 0 ? (totalDiscount / Model.SoLuongDaSuDung).ToString("N0") : "0")đ
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="ti ti-history"></i> Lịch sử sử dụng (@(usageHistory?.Count() ?? 0) lượt)</h5>
+    </div>
+    <div class="card-body">
+        @if (usageHistory != null && usageHistory.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover table-sm">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Khách hàng</th>
+                            <th>Mã đơn hàng</th>
+                            <th>Giá trị đơn hàng</th>
+                            <th>Giá trị giảm</th>
+                            <th>Ngày sử dụng</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var usage in usageHistory)
+                        {
+                            <tr>
+                                <td>@usage.Id</td>
+                                <td>@usage.IdKhachHang</td>
+                                <td>@(usage.MaGioHang ?? "N/A")</td>
+                                <td>@usage.GiaTriDonHang.ToString("N0")đ</td>
+                                <td><strong class="text-success">@usage.GiaTriGiam.ToString("N0")đ</strong></td>
+                                <td>@usage.NgaySuDung.ToString("dd/MM/yyyy HH:mm")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="text-center text-muted py-4">
+                <i class="ti ti-inbox" style="font-size: 48px;"></i>
+                <p>Chưa có lịch sử sử dụng</p>
+            </div>
+        }
+    </div>
+</div>
+

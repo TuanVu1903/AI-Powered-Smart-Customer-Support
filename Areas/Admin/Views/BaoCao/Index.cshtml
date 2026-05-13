@@ -1,0 +1,30 @@
+﻿@{
+    ViewData["Title"] = "Thống Kê Doanh Thu";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-4">
+    <h2>Thống Kê Doanh Thu</h2>
+    <form method="get" action="/Admin/BaoCao/ThongKeDoanhThu">
+        <div class="row mb-3">
+            <div class="col-md-3">
+                <label for="idKhachHang" class="form-label">Khách hàng</label>
+                <input type="number" class="form-control" id="idKhachHang" name="idKhachHang" placeholder="ID Khách hàng">
+            </div>
+            <div class="col-md-3">
+                <label for="idHangHoa" class="form-label">Hàng hóa</label>
+                <input type="number" class="form-control" id="idHangHoa" name="idHangHoa" placeholder="ID Hàng hóa">
+            </div>
+            <div class="col-md-3">
+                <label for="startDate" class="form-label">Từ ngày</label>
+                <input type="date" class="form-control" id="startDate" name="startDate">
+            </div>
+            <div class="col-md-3">
+                <label for="endDate" class="form-label">Đến ngày</label>
+                <input type="date" class="form-control" id="endDate" name="endDate">
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Xuất Báo Cáo</button>
+    </form>
+</div>
+

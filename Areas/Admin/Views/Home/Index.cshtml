@@ -1,0 +1,249 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "~/Views/Shared/_LayoutQuanLy.cshtml";
+}
+
+<!--  Row 1 - Statistics Cards -->
+<div class="row">
+    <div class="col-lg-3 col-md-6">
+        <div class="card bg-light-primary overflow-hidden shadow-none">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="bg-primary rounded-circle p-3 d-flex align-items-center justify-content-center">
+                        <i class="ti ti-currency-dollar text-white fs-6"></i>
+                    </div>
+                    <div class="ms-3">
+                        <h6 class="fw-normal text-muted mb-1">Tổng doanh thu</h6>
+                        <h4 class="fw-bold mb-0">@(((float)ViewBag.TotalRevenue).ToString("N0"))đ</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6">
+        <div class="card bg-light-success overflow-hidden shadow-none">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="bg-success rounded-circle p-3 d-flex align-items-center justify-content-center">
+                        <i class="ti ti-shopping-cart text-white fs-6"></i>
+                    </div>
+                    <div class="ms-3">
+                        <h6 class="fw-normal text-muted mb-1">Tổng đơn hàng</h6>
+                        <h4 class="fw-bold mb-0">@ViewBag.TotalOrders</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6">
+        <div class="card bg-light-info overflow-hidden shadow-none">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="bg-info rounded-circle p-3 d-flex align-items-center justify-content-center">
+                        <i class="ti ti-box text-white fs-6"></i>
+                    </div>
+                    <div class="ms-3">
+                        <h6 class="fw-normal text-muted mb-1">Tổng sản phẩm</h6>
+                        <h4 class="fw-bold mb-0">@ViewBag.TotalProducts</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6">
+        <div class="card bg-light-warning overflow-hidden shadow-none">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="bg-warning rounded-circle p-3 d-flex align-items-center justify-content-center">
+                        <i class="ti ti-users text-white fs-6"></i>
+                    </div>
+                    <div class="ms-3">
+                        <h6 class="fw-normal text-muted mb-1">Tổng khách hàng</h6>
+                        <h4 class="fw-bold mb-0">@ViewBag.TotalCustomers</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!--  Row 2 - Revenue Chart & Top Products -->
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex align-items-center justify-content-between mb-4">
+                    <h5 class="card-title fw-semibold mb-0">Doanh thu 7 ngày gần nhất</h5>
+                    <span class="badge bg-primary">@(((float)ViewBag.RevenueThisMonth).ToString("N0"))đ (30 ngày)</span>
+                </div>
+                <div id="revenueChart" style="height: 350px;"></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title fw-semibold mb-4">Top 5 Sản phẩm bán chạy</h5>
+                <ul class="list-unstyled">
+                    @if (ViewBag.TopProducts != null)
+                    {
+                        foreach (var item in ViewBag.TopProducts)
+                        {
+                            var product = item.Product;
+                            <li class="d-flex align-items-center mb-3 pb-3 border-bottom">
+                                @if (product != null)
+                                {
+                                    <img src="@product.UrlhinhAnhChinh" alt="@product.TenHangHoa" class="rounded" style="width: 50px; height: 50px; object-fit: cover;">
+                                    <div class="ms-3 flex-grow-1">
+                                        <h6 class="fw-semibold mb-1">@product.TenHangHoa</h6>
+                                        <small class="text-muted">Đã bán: @item.TotalSold</small>
+                                    </div>
+                                    <span class="badge bg-primary">@(((float)product.GiaBan).ToString("N0"))đ</span>
+                                }
+                            </li>
+                        }
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!--  Row 3 - Recent Orders & Quick Stats -->
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title fw-semibold mb-4">Đơn hàng gần đây</h5>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Mã đơn hàng</th>
+                                <th>Ngày</th>
+                                <th>Số sản phẩm</th>
+                                <th class="text-end">Tổng tiền</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (ViewBag.RecentOrders != null)
+                            {
+                                foreach (var order in ViewBag.RecentOrders)
+                                {
+                                    <tr>
+                                        <td>
+                                            <a href="/Admin/GioHang/Details/@order.MaGioHang" class="text-primary">
+                                                @(order.MaGioHang?.ToString().Length > 30 ? order.MaGioHang.ToString().Substring(0, 30) + "..." : order.MaGioHang)
+                                            </a>
+                                        </td>
+                                        <td><small>@(order.NgayThanhToan != null ? ((DateTime)order.NgayThanhToan).ToString("dd/MM/yyyy HH:mm") : "N/A")</small></td>
+                                        <td><span class="badge bg-info">@order.ItemCount items</span></td>
+                                        <td class="text-end fw-bold text-success">@(((float)order.TotalAmount).ToString("N0"))đ</td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="text-center mt-3">
+                    <a href="/Admin/GioHang/Index" class="btn btn-outline-primary">Xem tất cả đơn hàng</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="row">
+            <!-- Reviews Stats -->
+            <div class="col-12 mb-3">
+                <div class="card bg-light-warning overflow-hidden shadow-none">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <h6 class="text-muted mb-1">Đánh giá chờ duyệt</h6>
+                                <h3 class="fw-bold mb-0 text-warning">@ViewBag.PendingReviews</h3>
+                            </div>
+                            <div class="bg-warning rounded-circle p-3">
+                                <i class="ti ti-message-circle text-white fs-5"></i>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <a href="/Admin/DanhGia/Index?status=pending" class="btn btn-warning btn-sm w-100">Xem ngay</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Average Rating -->
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <i class="ti ti-star-filled text-warning" style="font-size: 48px;"></i>
+                        <h3 class="fw-bold mt-2">@(((double)ViewBag.AverageRating).ToString("F1"))/5.0</h3>
+                        <p class="text-muted mb-2">Đánh giá trung bình</p>
+                        <small class="text-muted">Từ @ViewBag.TotalReviews đánh giá</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <script>
+        // Revenue Chart
+        var revenueData = @Html.Raw(Json.Serialize(ViewBag.DailyRevenue));
+        var categories = revenueData.map(item => item.date);
+        var revenues = revenueData.map(item => item.revenue);
+        
+        var revenueOptions = {
+            series: [{
+                name: 'Doanh thu',
+                data: revenues
+            }],
+            chart: {
+                type: 'area',
+                height: 350,
+                toolbar: {
+                    show: false
+                }
+            },
+            dataLabels: {
+                enabled: false
+            },
+            stroke: {
+                curve: 'smooth',
+                width: 3
+            },
+            xaxis: {
+                categories: categories
+            },
+            yaxis: {
+                labels: {
+                    formatter: function (val) {
+                        return val.toLocaleString('vi-VN') + 'đ';
+                    }
+                }
+            },
+            colors: ['#5D87FF'],
+            fill: {
+                type: 'gradient',
+                gradient: {
+                    shadeIntensity: 1,
+                    opacityFrom: 0.7,
+                    opacityTo: 0.3,
+                }
+            },
+            tooltip: {
+                y: {
+                    formatter: function (val) {
+                        return val.toLocaleString('vi-VN') + 'đ';
+                    }
+                }
+            }
+        };
+        
+        var revenueChart = new ApexCharts(document.querySelector("#revenueChart"), revenueOptions);
+        revenueChart.render();
+    </script>
+}

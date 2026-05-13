@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice Agent Test Interface</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            text-align: center;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            margin-bottom: 30px;
+            opacity: 0.8;
+        }
+
+        .status {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid #4ecdc4;
+        }
+
+        .status.error {
+            border-left-color: #ff6b6b;
+        }
+
+        .status.success {
+            border-left-color: #51cf66;
+        }
+
+        .microphone-btn {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            color: white;
+            font-size: 2em;
+            cursor: pointer;
+            margin: 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px 0 rgba(31, 38, 135, 0.2);
+        }
+
+        .microphone-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 25px 0 rgba(31, 38, 135, 0.4);
+        }
+
+        .microphone-btn.listening {
+            animation: pulse 1.5s ease-in-out infinite alternate;
+            background: linear-gradient(45deg, #51cf66, #69db7c);
+        }
+
+        @keyframes pulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.1); }
+        }
+
+        .controls {
+            margin: 30px 0;
+        }
+
+        .btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 25px;
+            padding: 12px 24px;
+            color: white;
+            cursor: pointer;
+            margin: 5px;
+            transition: all 0.3s ease;
+            font-size: 16px;
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .log {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+            text-align: left;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+
+        .log-entry {
+            margin: 5px 0;
+            padding: 5px 10px;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .log-entry.info { border-left: 3px solid #4ecdc4; }
+        .log-entry.warning { border-left: 3px solid #ffd93d; }
+        .log-entry.error { border-left: 3px solid #ff6b6b; }
+        .log-entry.success { border-left: 3px solid #51cf66; }
+
+        .response-box {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .quick-commands {
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .quick-commands h3 {
+            margin-bottom: 10px;
+            color: #4ecdc4;
+        }
+
+        .command-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 8px 16px;
+            color: white;
+            cursor: pointer;
+            margin: 5px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .command-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎙️ Voice Agent Test</h1>
+        <p class="subtitle">Ultra-Sensitive Voice Recognition System</p>
+
+        <div id="status" class="status">
+            <strong>Status:</strong> <span id="statusText">Initializing...</span>
+        </div>
+
+        <div class="controls">
+            <button id="micBtn" class="microphone-btn" onclick="toggleListening()">
+                🎤
+            </button>
+            <br>
+            <button class="btn" onclick="testMicrophone()">Test Microphone</button>
+            <button class="btn" onclick="clearLog()">Clear Log</button>
+            <button class="btn" onclick="connectWebSocket()">Reconnect</button>
+        </div>
+
+        <div class="response-box" id="responseBox">
+            Waiting for voice input...
+        </div>
+
+        <div class="quick-commands">
+            <h3>📝 Quick Test Commands:</h3>
+            <button class="command-btn" onclick="sendTextCommand('hello')">hello</button>
+            <button class="command-btn" onclick="sendTextCommand('xin chào')">xin chào</button>
+            <button class="command-btn" onclick="sendTextCommand('test one two three')">test 123</button>
+            <button class="command-btn" onclick="sendTextCommand('tìm kiếm sản phẩm')">tìm sản phẩm</button>
+        </div>
+
+        <div class="log" id="log">
+            <div class="log-entry info">🚀 Voice Agent Test Interface Loaded</div>
+        </div>
+    </div>
+
+    <script>
+        let ws = null;
+        let isListening = false;
+        let isConnected = false;
+
+        // Connect to WebSocket
+        function connectWebSocket() {
+            try {
+                ws = new WebSocket('ws://localhost:8001/ws');
+                
+                ws.onopen = function(event) {
+                    isConnected = true;
+                    updateStatus('Connected to Voice Agent', 'success');
+                    addLog('✅ Connected to Voice Agent WebSocket', 'success');
+                };
+
+                ws.onmessage = function(event) {
+                    try {
+                        const data = JSON.parse(event.data);
+                        handleWebSocketMessage(data);
+                    } catch (e) {
+                        addLog('📨 Raw message: ' + event.data, 'info');
+                    }
+                };
+
+                ws.onclose = function(event) {
+                    isConnected = false;
+                    updateStatus('Disconnected from Voice Agent', 'error');
+                    addLog('❌ WebSocket connection closed', 'error');
+                };
+
+                ws.onerror = function(error) {
+                    isConnected = false;
+                    updateStatus('WebSocket Error', 'error');
+                    addLog('💥 WebSocket error: ' + error, 'error');
+                };
+
+            } catch (e) {
+                addLog('💥 Failed to connect: ' + e.message, 'error');
+                updateStatus('Connection Failed', 'error');
+            }
+        }
+
+        // Handle WebSocket messages
+        function handleWebSocketMessage(data) {
+            if (data.type === 'voice_input') {
+                addLog('🎯 Voice Input: "' + data.text + '"', 'success');
+                document.getElementById('responseBox').innerHTML = '🗣️ "' + data.text + '"';
+            } else if (data.type === 'action_completed') {
+                addLog('✅ Action completed: ' + data.command.intent, 'success');
+                if (data.response) {
+                    document.getElementById('responseBox').innerHTML = '🤖 ' + data.response;
+                }
+            } else if (data.type === 'heartbeat') {
+                addLog('💓 Heartbeat - State: ' + data.state, 'info');
+            } else if (data.type === 'state_change') {
+                addLog('🔄 State: ' + data.old_state + ' → ' + data.new_state, 'info');
+                updateListeningStatus(data.new_state === 'listening');
+            } else {
+                addLog('📨 Message: ' + JSON.stringify(data), 'info');
+            }
+        }
+
+        // Toggle voice listening
+        function toggleListening() {
+            if (!isConnected) {
+                addLog('❌ Not connected to Voice Agent', 'error');
+                return;
+            }
+
+            if (isListening) {
+                // Stop listening
+                isListening = false;
+                updateListeningStatus(false);
+                addLog('🛑 Stopped listening', 'warning');
+            } else {
+                // Start listening
+                isListening = true;
+                updateListeningStatus(true);
+                addLog('👂 Started listening...', 'info');
+                
+                // Send voice command request
+                ws.send(JSON.stringify({
+                    type: 'start_listening'
+                }));
+            }
+        }
+
+        // Test microphone
+        function testMicrophone() {
+            if (!isConnected) {
+                addLog('❌ Not connected to Voice Agent', 'error');
+                return;
+            }
+
+            addLog('🔧 Testing microphone...', 'info');
+            ws.send(JSON.stringify({
+                type: 'test_microphone'
+            }));
+        }
+
+        // Send text command for testing
+        function sendTextCommand(text) {
+            if (!isConnected) {
+                addLog('❌ Not connected to Voice Agent', 'error');
+                return;
+            }
+
+            addLog('📝 Sending text command: "' + text + '"', 'info');
+            ws.send(JSON.stringify({
+                type: 'voice_command',
+                text: text
+            }));
+        }
+
+        // Update status
+        function updateStatus(message, type = 'info') {
+            const statusEl = document.getElementById('status');
+            const statusTextEl = document.getElementById('statusText');
+            
+            statusTextEl.textContent = message;
+            statusEl.className = 'status ' + type;
+        }
+
+        // Update listening status
+        function updateListeningStatus(listening) {
+            const micBtn = document.getElementById('micBtn');
+            
+            if (listening) {
+                micBtn.classList.add('listening');
+                micBtn.innerHTML = '🔴';
+                updateStatus('Listening for voice input...', 'info');
+            } else {
+                micBtn.classList.remove('listening');
+                micBtn.innerHTML = '🎤';
+                updateStatus('Ready', 'success');
+            }
+        }
+
+        // Add log entry
+        function addLog(message, type = 'info') {
+            const logEl = document.getElementById('log');
+            const entry = document.createElement('div');
+            entry.className = 'log-entry ' + type;
+            entry.innerHTML = new Date().toLocaleTimeString() + ' - ' + message;
+            
+            logEl.appendChild(entry);
+            logEl.scrollTop = logEl.scrollHeight;
+
+            // Keep only last 50 entries
+            while (logEl.children.length > 50) {
+                logEl.removeChild(logEl.firstChild);
+            }
+        }
+
+        // Clear log
+        function clearLog() {
+            document.getElementById('log').innerHTML = '';
+            addLog('🧹 Log cleared', 'info');
+        }
+
+        // Initialize
+        window.onload = function() {
+            addLog('🚀 Initializing Voice Agent Test Interface...', 'info');
+            setTimeout(connectWebSocket, 1000);
+        };
+
+        // Handle page close
+        window.onbeforeunload = function() {
+            if (ws) {
+                ws.close();
+            }
+        };
+    </script>
+</body>
+</html>

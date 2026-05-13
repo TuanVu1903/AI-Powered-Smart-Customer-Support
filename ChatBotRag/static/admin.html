@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Product RAG Chatbot</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+        }
+        .admin-container {
+            max-width: 900px;
+            margin: 50px auto;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            background-color: white;
+            padding: 30px;
+        }
+        .admin-header {
+            margin-bottom: 30px;
+            border-bottom: 1px solid #dee2e6;
+            padding-bottom: 15px;
+        }
+        .action-card {
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+        .loading-indicator {
+            display: none;
+        }
+        .home-link {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+        }
+        .status-alert {
+            display: none;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/" class="btn btn-sm btn-outline-secondary home-link">← Về trang chính</a>
+        <div class="admin-container">
+            <div class="admin-header">
+                <h2>Quản lý Chatbot</h2>
+                <p class="text-muted">Quản lý dữ liệu và cấu hình cho hệ thống chatbot RAG</p>
+            </div>
+
+            <div class="alert alert-success status-alert" id="success-alert" role="alert">
+                Thao tác thành công!
+            </div>
+            <div class="alert alert-danger status-alert" id="error-alert" role="alert">
+                Đã xảy ra lỗi. Vui lòng thử lại sau.
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card action-card">
+                        <div class="card-header bg-primary text-white">
+                            Đăng nhập Admin
+                        </div>
+                        <div class="card-body">
+                            <form id="login-form">
+                                <div class="mb-3">
+                                    <label for="username" class="form-label">Tên đăng nhập</label>
+                                    <input type="text" class="form-control" id="username" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="password" class="form-label">Mật khẩu</label>
+                                    <input type="password" class="form-control" id="password" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Đăng nhập</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="card action-card">
+                        <div class="card-header bg-success text-white">
+                            Cập nhật Embeddings
+                        </div>
+                        <div class="card-body">
+                            <p>Cập nhật embeddings cho sản phẩm từ cơ sở dữ liệu SQL Server.</p>
+                            <button id="update-embeddings-btn" class="btn btn-success" disabled>
+                                <span class="spinner-border spinner-border-sm loading-indicator" id="update-spinner"></span>
+                                Cập nhật Embeddings
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card action-card mt-4">
+                <div class="card-header bg-info text-white">
+                    Thông tin Hệ thống
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5>Kết nối Cơ sở dữ liệu</h5>
+                            <p><strong>SQL Server:</strong> PCCUAVU</p>
+                            <p><strong>MongoDB:</strong> localhost:27017</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Mô hình</h5>
+                            <p><strong>LLM:</strong> http://192.168.137.1:1234</p>
+                            <p><strong>Embedding:</strong> paraphrase-multilingual-MiniLM-L12-v2</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const loginForm = document.getElementById('login-form');
+            const updateEmbeddingsBtn = document.getElementById('update-embeddings-btn');
+            const updateSpinner = document.getElementById('update-spinner');
+            const successAlert = document.getElementById('success-alert');
+            const errorAlert = document.getElementById('error-alert');
+            
+            let isLoggedIn = false;
+            
+            // Login form submission
+            loginForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const username = document.getElementById('username').value;
+                const password = document.getElementById('password').value;
+                
+                try {
+                    // Show loading
+                    const submitButton = this.querySelector('button[type="submit"]');
+                    submitButton.disabled = true;
+                    submitButton.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Đang đăng nhập...';
+                    
+                    // Send login request
+                    const response = await fetch('/api/admin/login', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ username, password })
+                    });
+                    
+                    // Reset button
+                    submitButton.disabled = false;
+                    submitButton.innerHTML = 'Đăng nhập';
+                    
+                    if (response.ok) {
+                        isLoggedIn = true;
+                        updateEmbeddingsBtn.disabled = false;
+                        showAlert(successAlert, 'Đăng nhập thành công!');
+                    } else {
+                        const errorData = await response.json();
+                        showAlert(errorAlert, `Đăng nhập thất bại: ${errorData.detail || 'Vui lòng kiểm tra thông tin đăng nhập.'}`);
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    showAlert(errorAlert, 'Đã xảy ra lỗi khi đăng nhập. Kiểm tra console để biết thêm chi tiết.');
+                }
+            });
+            
+            // Update embeddings button
+            updateEmbeddingsBtn.addEventListener('click', async function() {
+                if (!isLoggedIn) {
+                    showAlert(errorAlert, 'Vui lòng đăng nhập trước khi thực hiện thao tác này.');
+                    return;
+                }
+                
+                updateSpinner.style.display = 'inline-block';
+                updateEmbeddingsBtn.disabled = true;
+                
+                try {
+                    // Get login credentials again
+                    const username = document.getElementById('username').value;
+                    const password = document.getElementById('password').value;
+                    
+                    // Send update embeddings request
+                    const response = await fetch('/api/admin/update-embedding', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ username, password })
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (response.ok) {
+                        showAlert(successAlert, result.message || 'Cập nhật embeddings thành công!');
+                    } else {
+                        showAlert(errorAlert, `Cập nhật thất bại: ${result.detail || 'Đã xảy ra lỗi.'}`);
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    showAlert(errorAlert, 'Đã xảy ra lỗi khi cập nhật embeddings.');
+                } finally {
+                    updateSpinner.style.display = 'none';
+                    updateEmbeddingsBtn.disabled = false;
+                }
+            });
+            
+            // Helper function to show alerts
+            function showAlert(alertElement, message) {
+                // Hide all alerts
+                document.querySelectorAll('.status-alert').forEach(alert => {
+                    alert.style.display = 'none';
+                });
+                
+                // Show and update the specific alert
+                alertElement.textContent = message;
+                alertElement.style.display = 'block';
+                
+                // Hide after 3 seconds
+                setTimeout(() => {
+                    alertElement.style.display = 'none';
+                }, 3000);
+            }
+        });
+    </script>
+</body>
+</html> 
